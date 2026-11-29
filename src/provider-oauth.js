@@ -11,8 +11,9 @@ const VERCEL_CONNECTOR = process.env.VERCEL_CONNECTOR || 'vercel/vercel';
 const base = () => 'https://handoff-mcp.vercel.app';
 
 // Classic OAuth apps: need a client ID/secret registered by the app owner.
+// params: extra authorization parameters. GitHub always shows its account picker so the user sees which account is being connected.
 const CFG = {
-  github: { client: 'GITHUB_CLIENT_ID', secret: 'GITHUB_CLIENT_SECRET', auth: 'https://github.com/login/oauth/authorize', token: 'https://github.com/login/oauth/access_token', scope: 'read:user user:email repo' },
+  github: { client: 'GITHUB_CLIENT_ID', secret: 'GITHUB_CLIENT_SECRET', auth: 'https://github.com/login/oauth/authorize', token: 'https://github.com/login/oauth/access_token', scope: 'read:user user:email repo', params: { prompt: 'select_account' } },
   canva: { client: 'CANVA_CLIENT_ID', secret: 'CANVA_CLIENT_SECRET', auth: 'https://www.canva.com/api/oauth/authorize', token: 'https://api.canva.com/rest/v1/oauth/token', scope: 'design:meta:read design:content:read profile:read' },
   vercel: { client: 'VERCEL_CLIENT_ID', secret: 'VERCEL_CLIENT_SECRET', auth: 'https://vercel.com/oauth/authorize', token: 'https://api.vercel.com/login/oauth/token', scope: 'openid email profile offline_access' }
 };
@@ -119,6 +120,7 @@ async function startClassic(p, id) {
   u.searchParams.set('code_challenge', pkce(ver));
   u.searchParams.set('code_challenge_method', 'S256');
   u.searchParams.set('scope', c.scope);
+  for (const [k, v] of Object.entries(c.params || {})) u.searchParams.set(k, v);
   return u.toString();
 }
 
@@ -145,6 +147,16 @@ async function profile(p, token) {
   }
   const r = await fetch('https://api.vercel.com/login/oauth/userinfo', { headers: h }), d = await r.json().catch(() => ({}));
   return r.ok ? { id: d.sub, name: d.preferred_username || d.name || d.email } : {};
+}
+
+// True only when GitHub confirms the account has zero installations of this GitHub App. Unknown (errors, non-App tokens) counts as false.
+async function githubNeedsInstall(token) {
+  try {
+    const r = await fetch('https://api.github.com/user/installations?per_page=1', { headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, signal: AbortSignal.timeout(8000) });
+    if (!r.ok) return false;
+    const j = await r.json().catch(() => ({}));
+    return typeof j.total_count === 'number' && j.total_count === 0;
+  } catch { return false; }
 }
 
 // ---------- MCP self-registration flow ----------
@@ -312,6 +324,7 @@ async function start(p, session) {
   return r.method === 'oauth_app' ? startClassic(p, id) : startMcp(p, id, r);
 }
 
+// Returns { ticket, needsInstall }. needsInstall is true only for GitHub accounts that have not installed the GitHub App.
 async function complete(p, code, state) {
   const rows = await rest('provider_oauth_flows?state_hash=eq.' + encodeURIComponent(hash(state)) + '&expires_at=gt.' + encodeURIComponent(new Date().toISOString()) + '&select=account_id,provider,code_verifier,client_meta&limit=1'), row = rows?.[0];
   if (!row || row.provider !== p) throw new Error('Invalid or expired OAuth state');
@@ -328,7 +341,8 @@ async function complete(p, code, state) {
   } });
   const ticket = rnd();
   await rest('provider_oauth_flows?state_hash=eq.' + encodeURIComponent(hash(state)), { method: 'PATCH', prefer: 'return=minimal', body: { completed_at: new Date().toISOString(), ticket_hash: hash(ticket), code_verifier: null, client_meta: null } });
-  return ticket;
+  const needsInstall = p === 'github' && !mcp ? await githubNeedsInstall(t.access_token) : false;
+  return { ticket, needsInstall };
 }
 
 async function consume(p, session, ticket) {
