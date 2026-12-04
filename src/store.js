@@ -108,19 +108,23 @@ async function readVersion(userId) {
   return rows[0] ? Number(rows[0].version ?? 0) : null;
 }
 
-async function readCached(userId) {
+async function readCachedSnapshot(userId) {
   const cached = snapshots.get(userId);
   if (cached) {
     const version = await readVersion(userId);
     if (version !== null && version === cached.version) {
       storeStats.cache_hits += 1;
-      return structuredClone(cached.state);
+      return { state: structuredClone(cached.state), version };
     }
   }
   storeStats.cache_misses += 1;
   const snap = await readSupabase(userId);
   if (snap.version !== null) remember(userId, snap.state, snap.version);
-  return snap.state;
+  return { state: snap.state, version: snap.version ?? 0 };
+}
+
+async function readCached(userId) {
+  return (await readCachedSnapshot(userId)).state;
 }
 
 async function mutateSupabase(userId, fn) {
@@ -174,6 +178,12 @@ export function mutate(userId, fn) {
 }
 
 export const getState = async userId => readState(userId);
+
+// State plus its write cursor (the Supabase version). Local mode has no version, so use 0.
+export async function getSnapshot(userId) {
+  if (!useSupabase) return { state: await readLocal(userId), version: 0 };
+  return readCachedSnapshot(userId);
+}
 
 export function project(state, id) {
   if (!state.projects[id]) state.projects[id] = { id, memories: [], events: [], integrations: {}, created_at: new Date().toISOString() };

@@ -286,7 +286,25 @@ export default async function HubTools({ token }: { token: string }) {
                 <ShieldCheck className="w-4 h-4 text-[#2f6fe0]" />
                 <div>
                   <p className="text-[11px] font-mono uppercase tracking-wider text-[#9a988f]">Context sync</p>
-                  <h3 className="text-sm font-semibold text-[#141414]">Handoff brief</h3>
+                  <h3 className="text-sm font-semibold text-[#141414]">Fast context bridge</h3>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+                <div className="hub-tools-card hub-tools-card-inset space-y-1">
+                  <span className="text-[10px] font-mono uppercase text-[#9a988f]">Tool</span>
+                  <p className="text-xs font-mono text-[#141414]">sync_context</p>
+                </div>
+                <div className="hub-tools-card hub-tools-card-inset space-y-1">
+                  <span className="text-[10px] font-mono uppercase text-[#9a988f]">Budget</span>
+                  <p className="text-xs font-mono text-[#141414]">≤ 1,200 tokens</p>
+                </div>
+                <div className="hub-tools-card hub-tools-card-inset space-y-1">
+                  <span className="text-[10px] font-mono uppercase text-[#9a988f]">Open tasks</span>
+                  <p className="text-xs font-mono text-[#141414]">{pending.length}</p>
+                </div>
+                <div className="hub-tools-card hub-tools-card-inset space-y-1">
+                  <span className="text-[10px] font-mono uppercase text-[#9a988f]">Decisions</span>
+                  <p className="text-xs font-mono text-[#141414]">{asArray(h.decisions).length}</p>
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -307,6 +325,9 @@ export default async function HubTools({ token }: { token: string }) {
                   </p>
                 </div>
               </div>
+              <p className="text-[11px] text-[#9a988f] mt-3">
+                AIs pass the last <code className="font-mono">v</code> as <code className="font-mono">since_version</code>. An unchanged state returns <code className="font-mono">changed:false</code> in a few tokens.
+              </p>
             </Surface>
           </div>
         );

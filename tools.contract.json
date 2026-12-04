@@ -42,6 +42,7 @@
     "allowlist_list",
     "allowlist_update",
     "handoff_brief",
+    "sync_context",
     "set_agent_profile",
     "route_task",
     "plan_task",
