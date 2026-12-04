@@ -6,6 +6,21 @@
  */
 
 const STOP = new Set(('a an the and or but if in on at to for of is are was were be been being it this that these those with from as by not no yes you your we our they their i me my'.split(' ')));
+const LATIN = /^[a-z0-9_.\/-]+$/;
+const CJK = /[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af\u31f0-\u31ff]/;
+const WORD_LIKE = /[\p{L}\p{N}]/u;
+let segmenter;
+
+// Intl.Segmenter uses the platform ICU data, so every script (not only Latin) is segmented
+// correctly and Chinese/Japanese/Korean words are found without spaces.
+function segmentWords(value) {
+  try {
+    segmenter = segmenter || new Intl.Segmenter(undefined, { granularity: 'word' });
+    return [...segmenter.segment(value)].filter(part => part.isWordLike).map(part => part.segment);
+  } catch {
+    return value.match(/[\p{L}\p{N}][\p{L}\p{N}_.\/-]*/gu) || [];
+  }
+}
 
 function apiKey() {
   return process.env.HUB_AI_API_KEY || process.env.OPENAI_API_KEY || '';
@@ -24,11 +39,21 @@ function embedModel() {
 }
 
 export function tokenize(text) {
-  return String(text || '')
-    .toLowerCase()
-    .replace(/[^a-z0-9\s._/-]/g, ' ')
-    .split(/\s+/)
-    .filter(t => t.length > 1 && !STOP.has(t));
+  const s = String(text || '').normalize('NFKC').toLowerCase();
+  const out = [];
+  for (const raw of segmentWords(s)) {
+    const t = raw.trim();
+    if (!t || !WORD_LIKE.test(t)) continue;
+    // English stopwords and one-letter Latin tokens carry no signal; other scripts keep short words.
+    if (LATIN.test(t) && (t.length < 2 || STOP.has(t))) continue;
+    out.push(t);
+    // Chinese, Japanese and Korean are written without spaces; character bigrams let a partial
+    // query ("数据库") match a longer memory word ("数据库迁移").
+    if (CJK.test(t) && t.length > 1) {
+      for (let i = 0; i < t.length - 1; i += 1) out.push(t.slice(i, i + 2));
+    }
+  }
+  return out;
 }
 
 /** Build a sparse TF vector from tokens. */
@@ -92,7 +117,7 @@ export function rankMemoriesLocal(memories, query, limit = 10) {
 export function detectConflicts(memoryText, decisions = []) {
   const memTokens = new Set(tokenize(memoryText));
   if (!memTokens.size || !decisions.length) return [];
-  const neg = /\b(not|never|no longer|instead|supersede|cancel|ignore|avoid|don't|do not|must not|wrong|incorrect)\b/i;
+  const neg = /\b(not|never|no longer|instead|supersede|cancel|ignore|avoid|don't|do not|must not|wrong|incorrect)\b|(?:不要|不再|取消|改为|无需|禁止|不是)|(?:لا|ليس|بدلا|إلغاء)|(?:नहीं|मत करो)|(?:не|нет|вместо)|(?:しない|やめる)/i;
   const hits = [];
   for (const d of decisions) {
     const dTokens = tokenize(d);

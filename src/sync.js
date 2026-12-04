@@ -8,7 +8,9 @@ export const estTokens = value => Math.ceil(JSON.stringify(value).length / 4);
 
 const oneLine = (v, n) => {
   const s = String(v ?? '').replace(/\s+/g, ' ').trim();
-  return s.length > n ? `${s.slice(0, n - 1)}…` : s;
+  // Slice by code point so truncation never splits an emoji or a surrogate pair.
+  const chars = Array.from(s);
+  return chars.length > n ? `${chars.slice(0, n - 1).join('')}…` : s;
 };
 
 const dedupe = (rows, key) => {
@@ -89,6 +91,18 @@ export function buildSyncPacket(state, projectId = 'default', opts = {}) {
     .flatMap(m => (m.conflicts || []).map(c => ({ m: m.id, d: oneLine(c.decision, 120), s: c.severity })))
     .slice(0, 5);
 
+  // Durable memories travel with the packet; the next AI does not need a separate recall call.
+  let memories = dedupe(
+    (p.memories || [])
+      .map(m => ({
+        id: m.id,
+        text: oneLine(m.summary || m.memory, 220),
+        ...(Array.isArray(m.tags) && m.tags.length ? { tags: m.tags.slice(0, 6) } : {})
+      }))
+      .filter(m => m.text),
+    m => m.text.toLowerCase()
+  ).slice(0, 8);
+
   let eventsOut = events.slice(0, 12);
   let decisionsOut = decisions.slice(0, 20);
   let tasksOut = tasks.slice(0, 20);
@@ -101,6 +115,7 @@ export function buildSyncPacket(state, projectId = 'default', opts = {}) {
     decisions: decisionsOut,
     blockers,
     tasks: tasksOut,
+    memories,
     events: eventsOut,
     ...(claims.length ? { claims } : {}),
     ...(approvals.length ? { approvals } : {}),
@@ -113,10 +128,11 @@ export function buildSyncPacket(state, projectId = 'default', opts = {}) {
     }
   });
 
-  // Drop the least valuable records first: oldest events, then decisions, then tasks.
+  // Drop the least valuable records first: oldest events, then oldest memories, then the tails.
   let packet = pack();
   while (estTokens(packet) > budgetTokens) {
     if (eventsOut.length) eventsOut = eventsOut.slice(0, -1);
+    else if (memories.length) memories = memories.slice(0, -1);
     else if (decisionsOut.length > 3) decisionsOut = decisionsOut.slice(0, -1);
     else if (tasksOut.length > 1) tasksOut = tasksOut.slice(0, -1);
     else if (blockers.length) blockers = blockers.slice(0, -1);

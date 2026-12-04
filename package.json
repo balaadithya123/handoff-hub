@@ -1,12 +1,12 @@
 {
   "name": "handoff-hub",
-  "version": "0.25.0",
+  "version": "0.26.0",
   "private": true,
   "type": "module",
   "scripts": {
     "reconstruct": "node scripts/reconstruct.mjs",
     "check": "node scripts/reconstruct.mjs && node scripts/check.mjs",
-    "test": "node --test scripts/sync.test.mjs",
+    "test": "node --test scripts/sync.test.mjs scripts/ai.test.mjs",
     "vercel-build": "node scripts/reconstruct.mjs && node scripts/check.mjs"
   },
   "engines": {

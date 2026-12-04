@@ -7,6 +7,7 @@ const T = (title, ro, destructive = false, open = false) => ({ title, readOnlyHi
 const ANNOTATIONS = {
   remember: T('Save memory', false),
   recall: T('Recall memory', true),
+  sync_context: T('Sync context', true),
   record_event: T('Log an event', false),
   recent_events: T('Read recent events', true),
   get_project_state: T('Read project state', true),
@@ -52,6 +53,7 @@ const AUTO_LOG_SKIP = new Set([
   'app_list_tools',
   'whats_new',
   'handoff_brief',
+  'sync_context',
   'agent_stats',
   'allowlist_list',
   'get_my_handoffs',

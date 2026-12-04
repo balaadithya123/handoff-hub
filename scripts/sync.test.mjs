@@ -21,7 +21,7 @@ const state = {
         { id: 'e1', at: '2026-12-03T00:00:00Z', agent: 'claude', action: 'commit', data: { sha: 'abc123' } },
         { id: 'e1', at: '2026-12-03T00:00:00Z', agent: 'claude', action: 'commit', data: { sha: 'abc123' } }
       ],
-      memories: [{ id: 'm1', conflicts: [{ decision: 'Use Supabase', severity: 'possible' }] }]
+      memories: [{ id: 'm1', memory: 'Use Supabase for auth', conflicts: [{ decision: 'Use Supabase', severity: 'possible' }] }]
     }
   }
 };
@@ -44,6 +44,12 @@ test('caller tasks first, blocked tasks carry blocked_by', () => {
   assert.equal(p.tasks[0].to, 'claude');
   assert.deepEqual(p.tasks.find(t => t.id === 't3').blocked_by, ['t9']);
   assert.ok(!p.tasks.some(t => t.id === 't4'));
+});
+
+test('carries durable memories in the packet', () => {
+  const p = buildSyncPacket(state, 'default', { version: 8 });
+  assert.equal(p.memories.length, 1);
+  assert.equal(p.memories[0].text, 'Use Supabase for auth');
 });
 
 test('honours the token budget', () => {
