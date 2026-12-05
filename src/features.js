@@ -1,14 +1,32 @@
 // Feature pack added in 0.19.0. All state lives in the per-user project state (store.js),
 // so Claude, ChatGPT and any other connected AI read and write the same data.
 import { z } from 'zod';
-import { project, getState, mutate, opsProject } from './store.js';
+import { project, getState, getSnapshot, mutate, opsProject } from './store.js';
 import { assertOwner } from './owner.js';
 import { projectMarkdown } from './export.js';
 import { registerFileTools } from './files.js';
+import { buildSyncPacket, DEFAULT_BUDGET } from './sync.js';
 
-export const HUB_VERSION = '0.24.0';
+export const HUB_VERSION = '0.26.0';
 
 const CHANGELOG = [
+  {
+    version: '0.26.0',
+    date: '2026-12-04',
+    changes: [
+      'Any language or script: memory ranking now uses Unicode word segmentation (Intl.Segmenter) instead of an English-only tokenizer, with CJK character bigrams for partial matches',
+      'sync_context now carries durable memories as well as events, decisions, blockers and tasks, and its packet is compact JSON (no indentation) to cut tokens',
+      'recall returns compact {id,text,tags,at,score} rows by default; pass verbose:true for the raw records'
+    ]
+  },
+  {
+    version: '0.25.0',
+    date: '2026-12-04',
+    changes: [
+      'New sync_context tool: one compact, typed, deduplicated handoff packet capped by a token budget, replacing re-reading plain-text memory. Pass the returned v as since_version and an unchanged state costs a few tokens instead of a full brief',
+      'sync_context returns structured decisions, blockers, pending tasks with blocked_by, recent events with their JSON data, claims and approvals, with the caller\'s own tasks first'
+    ]
+  },
   {
     version: '0.24.0',
     date: '2026-11-26',
@@ -89,7 +107,7 @@ const CHANGELOG = [
 
 const projectId = z.string().min(1).optional().describe('Optional. Leave this out unless the user chose or named a project (for example "save this to my X project"); then pass that project id from list_projects. Omitted means the normal private memory pool. Projects never mix with each other or with the normal pool, and are never shared with another user.');
 const agentName = z.string().min(1).describe('Name of the calling AI agent, e.g. claude or chatgpt');
-const text = value => ({ content: [{ type: 'text', text: JSON.stringify(value, null, 2) }] });
+const text = value => ({ content: [{ type: 'text', text: JSON.stringify(value) }] });
 const norm = s => String(s).trim().toLowerCase();
 const pid = id => id ?? 'default';
 const now = () => new Date().toISOString();
@@ -390,6 +408,17 @@ export function registerFeatureTools(server, userId) {
       `Recent: ${events.map(e => `${e.agent || '?'} ${e.what}`).join(' > ') || 'none'}`
     ].join('\n');
     return text({ ...brief, markdown: md });
+  });
+
+  // ----- 6b. sync_context -----
+  tool('sync_context', 'Fast, compact handoff fetch for the next AI. One call returns typed state (summary, decisions, blockers, pending tasks with blocked_by, durable memories, recent events with their JSON data, claims, approvals), deduplicated and kept under a token budget. Pass the v from the previous packet as since_version: when nothing changed it returns {changed:false} in a few tokens. Prefer this over re-reading plain-text memory or calling get_project_state.', { project_id: projectId, agent: z.string().min(1).optional(), since_version: z.number().int().optional(), budget_tokens: z.number().int().min(200).max(8000).optional() }, { title: 'Sync context', ro: true }, async ({ project_id, agent, since_version, budget_tokens = DEFAULT_BUDGET }) => {
+    const { state, version } = await getSnapshot(userId);
+    return compact(buildSyncPacket(state, pid(project_id), {
+      sinceVersion: since_version ?? null,
+      version,
+      agent: agent ?? null,
+      budgetTokens: budget_tokens
+    }));
   });
 
   // ----- 7. router MVP -----
