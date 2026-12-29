@@ -7,7 +7,7 @@
  */
 
 import { isOwner } from './owner.js';
-import { mutate, project, opsProject } from './store.js';
+import { gRecordEvent } from './graphify.js';
 
 // Annotations tell AI apps (and directory reviewers) what each tool does before it is called.
 const T = (title, ro, destructive = false, open = false) => ({ title, readOnlyHint: ro, destructiveHint: ro ? false : destructive, idempotentHint: ro, openWorldHint: open });
@@ -158,27 +158,20 @@ function runAfterResponse(promise) {
 
 async function writeAutoLog(userId, entry) {
   try {
-    await mutate(userId, state => {
-      const pid = entry.project_id || opsProject(state);
-      const p = project(state, pid);
-      p.events = p.events || [];
-      p.events.unshift({
-        type: 'auto_tool',
-        agent: entry.agent,
-        action: entry.tool,
-        details: entry.ok ? `ok ${entry.ms}ms` : `FAILED ${entry.error || ''}`.trim().slice(0, 200),
-        data: {
-          tool: entry.tool,
-          ok: entry.ok,
-          ms: entry.ms,
-          args: entry.args,
-          error: entry.error || undefined,
-          auto: true
-        },
-        at: entry.at
-      });
-      p.events = p.events.slice(0, 100);
-    });
+    const pid = entry.project_id || 'default';
+    await gRecordEvent(userId, {
+      agent: entry.agent,
+      action: entry.tool,
+      details: entry.ok ? `ok ${entry.ms}ms` : `FAILED ${entry.error || ''}`.trim().slice(0, 200),
+      data: {
+        tool: entry.tool,
+        ok: entry.ok,
+        ms: entry.ms,
+        args: entry.args,
+        error: entry.error || undefined,
+        auto: true
+      }
+    }, { project_id: pid });
   } catch (err) {
     console.error('HUB_AUTO_LOG write failed:', err?.message || err);
   }

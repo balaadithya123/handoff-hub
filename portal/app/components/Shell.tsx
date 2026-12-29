@@ -20,7 +20,7 @@ const ICONS: Record<string, typeof LayoutDashboard> = {
 
 export default function Shell({ email, name, tab, title, sub, notice, children }: {
   email: string; name: string; tab: Tab; title: string; sub: string;
-  notice: { kind: "error" | "ok"; text: string } | null; children: ReactNode;
+  notice: { kind: "ok" | "error"; text: string } | null; children: ReactNode;
 }) {
   const [collapsed, setCollapsed] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
@@ -35,7 +35,10 @@ export default function Shell({ email, name, tab, title, sub, notice, children }
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setUserMenuOpen(false); };
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
-    return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
   }, [userMenuOpen]);
 
   const displayName = name || email;
@@ -44,8 +47,8 @@ export default function Shell({ email, name, tab, title, sub, notice, children }
   const offset = collapsed ? "md:pl-[68px]" : "md:pl-[224px]";
 
   return (
-    <div className="axon-dashboard min-h-screen antialiased">
-      <aside className={`axon-sidebar fixed inset-y-0 left-0 z-50 hidden md:flex flex-col ${rail}`}>
+    <div className="min-h-screen antialiased">
+      <aside className={`fixed inset-y-0 left-0 z-50 hidden md:flex flex-col ${rail}`}>
         <div className="axon-sidebar-brand">
           <Link href="/overview" title="Axon" className="axon-brand-link">
             <span className="axon-brand-symbol"><Logo size={29} /></span>
@@ -105,7 +108,9 @@ export default function Shell({ email, name, tab, title, sub, notice, children }
         </header>
 
         <main className="mx-auto w-full max-w-[1600px] px-4 pb-24 pt-5 md:px-7 md:pb-12 md:pt-5">
-          {notice && <div role="status" className={`mb-6 rounded-md border px-4 py-3 text-sm ${notice.kind === "ok" ? "border-blue-400/20 bg-blue-400/[.07] text-blue-200" : "border-red-400/20 bg-red-400/[.07] text-red-200"}`}>{notice.text}</div>}
+          {notice && (
+            <div className={`notice ${notice.kind === "ok" ? "ok" : "error"}`}>{notice.text}</div>
+          )}
           {children}
         </main>
       </div>

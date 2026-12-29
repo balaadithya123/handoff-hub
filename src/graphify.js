@@ -17,7 +17,6 @@ import path from 'node:path';
 import os from 'node:os';
 
 const GRAPHIFY_OUT = process.env.GRAPHIFY_OUT || path.join(os.homedir(), '.graphify-out');
-const GRAPH_JSON = path.join(GRAPHIFY_OUT, 'graph.json');
 
 /* ------------------------------------------------------------------ */
 /*  Helpers                                                           */
@@ -434,8 +433,23 @@ export async function gSyncContext(userId, projectId = 'default', opts = {}) {
   const { sinceVersion = null, version = 0, agent = null, budgetTokens = 1200 } = opts;
   const state = await gGetProjectState(userId, projectId);
 
-  if (sinceVersion != null && version > 0 && Number(sinceVersion) === Number(version)) {
-    return { v: version, changed: false, p: projectId };
+  // Compute a version from the latest node timestamp so the
+  // changed:false shortcut works when nothing was written since last sync.
+  const allAt = [
+    ...state.memories.map(m => m.at),
+    ...state.decisions.map(d => d.at),
+    ...state.blockers.map(b => b.created_at),
+    ...state.tasks.map(t => t.created_at),
+    ...state.events.map(e => e.at),
+    ...state.claims.map(c => c.created_at),
+    ...state.approvals.map(a => a.created_at),
+    ...state.integrations.map(i => i.updated_at)
+  ];
+  const currentVersion = allAt.length ? Math.max(...allAt.map(a => Date.parse(a || 0))) : 0;
+  const effectiveVersion = version || currentVersion;
+
+  if (sinceVersion != null && effectiveVersion > 0 && Number(sinceVersion) === Number(effectiveVersion)) {
+    return { v: effectiveVersion, changed: false, p: projectId };
   }
 
   const me = agent ? String(agent).toLowerCase() : null;
@@ -456,7 +470,7 @@ export async function gSyncContext(userId, projectId = 'default', opts = {}) {
   const events = state.events.map(e => ({ at: e.at, by: e.agent, what: e.action, note: e.details })).slice(0, 12);
 
   return {
-    v: version, changed: true, p: projectId,
+    v: effectiveVersion, changed: true, p: projectId,
     ...(state.summary ? { summary: state.summary } : {}),
     decisions, blockers, tasks, memories, events,
     counts: { mem: state.memories.length, ev: state.events.length, task: state.tasks.length }
@@ -521,7 +535,7 @@ export async function migrateFromOldState(userId, oldState) {
 
     // Migrate tasks
     for (const t of p.tasks || []) {
-      await gCreateTask(userId, t.task, {
+      const created = await gCreateTask(userId, t.task, {
         project_id: projectId,
         from_agent: t.from_agent,
         to_agent: t.to_agent,
@@ -529,8 +543,8 @@ export async function migrateFromOldState(userId, oldState) {
         data: t.data || {},
         depends_on: t.depends_on || []
       });
-      if (t.status === 'done') {
-        await gCompleteTask(userId, t.id, t.result, t.completed_by || 'unknown');
+      if (t.status === 'done' && created.ok) {
+        await gCompleteTask(userId, created.id, t.result, t.completed_by || 'unknown');
       }
       counts.tasks += 1;
     }

@@ -145,7 +145,7 @@ export function registerFeatureTools(server, userId) {
   // ----- archive reader -----
   tool('get_archive', 'Read the markdown digests of old activity. Events older than 30 days are condensed into one digest per project and month and the raw events are deleted. Omit month to list all digests, or pass month as YYYY-MM for one.', { project_id: projectId, month: z.string().regex(/^\d{4}-\d{2}$/).optional() }, { title: 'Read activity archive', ro: true }, async input => {
     const state = await gGetProjectState(userId, pid(input.project_id));
-    const digests = (state.archive || []).filter(d => !input.month || d.month === input.month);
+    const digests = (Array.isArray(state.archive) ? state.archive : []).filter(d => !input.month || d.month === input.month);
     return text({ count: digests.length, digests: digests.map(d => ({ month: d.month, event_count: d.event_count, markdown: d.markdown })) });
   });
 

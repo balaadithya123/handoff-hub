@@ -12,8 +12,6 @@ import Overview from "./components/Overview";
 import HubTools from "./components/HubTools";
 import Projects from "./components/Projects";
 import Files from "./components/Files";
-import { Badge } from "./components/ui/Badge";
-import { Button } from "./components/ui/Button";
 
 export const dynamic = "force-dynamic";
 
