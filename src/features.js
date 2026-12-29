@@ -377,12 +377,12 @@ export function registerFeatureTools(server, userId) {
       };
     });
     const ids = new Set(steps.map(s => s.id));
-    steps = steps.map(s => ({ ...s, depends_on: (s.depends_on || []).filter(d => ids.has(d) && d !== s.id) }));
+    const cleanSteps = steps.map(s => ({ ...s, depends_on: (s.depends_on || []).filter(d => ids.has(d) && d !== s.id) }));
     const created = [];
     if (input.create_handoffs) {
-      if (!input.from_agent) return { error: 'from_agent is required when create_handoffs is true', steps, method: 'heuristic', ai_configured: false };
+      if (!input.from_agent) return { error: 'from_agent is required when create_handoffs is true', steps: cleanSteps, method: 'heuristic', ai_configured: false };
       const idMap = {};
-      for (const step of steps) {
+      for (const step of cleanSteps) {
         const depends = (step.depends_on || []).map(d => idMap[d]).filter(Boolean);
         const result = await gCreateTask(userId, {
           project_id: pid(input.project_id),
@@ -402,7 +402,7 @@ export function registerFeatureTools(server, userId) {
     return {
       method: 'heuristic',
       ai_configured: false,
-      steps,
+      steps: cleanSteps,
       created_handoffs: created,
       tip: 'Call handoff_brief after agents work; blocked tasks stay non-actionable until depends_on are done.'
     };
