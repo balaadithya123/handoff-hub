@@ -44,7 +44,7 @@ export default function Shell({ email, name, tab, title, sub, notice, children }
   const offset = collapsed ? "md:pl-[68px]" : "md:pl-[224px]";
 
   return (
-    <div className="axon-dashboard min-h-screen bg-[#09090b] text-zinc-100 antialiased">
+    <div className="axon-dashboard min-h-screen antialiased">
       <aside className={`axon-sidebar fixed inset-y-0 left-0 z-50 hidden md:flex flex-col ${rail}`}>
         <div className="axon-sidebar-brand">
           <Link href="/overview" title="Axon" className="axon-brand-link">
@@ -85,7 +85,7 @@ export default function Shell({ email, name, tab, title, sub, notice, children }
       </aside>
 
       <div className={`min-h-screen min-w-0 ${offset}`}>
-        <header className="axon-topbar sticky top-0 z-40 flex h-[64px] items-center gap-4 border-b border-white/10 bg-[#09090b]/95 px-4 backdrop-blur-xl md:px-8">
+        <header className="axon-topbar sticky top-0 z-40 flex h-[64px] items-center gap-4 border-b border-white/10 px-4 backdrop-blur-xl md:px-8" style={{ background: "rgba(9, 12, 16, 0.96)" }}>
           <div className="flex items-center gap-2 md:hidden"><Logo size={29}/><span className="text-sm font-semibold">Axon</span></div>
           <div className="hidden min-w-0 md:block">
             <p className="truncate text-[13px] font-medium text-zinc-100">{title}</p>
@@ -110,7 +110,7 @@ export default function Shell({ email, name, tab, title, sub, notice, children }
         </main>
       </div>
 
-      <nav className="axon-mobile-nav fixed inset-x-0 bottom-0 z-50 grid grid-cols-6 border-t border-white/10 bg-[#09090b]/95 px-1 pb-[max(env(safe-area-inset-bottom),4px)] pt-1 backdrop-blur-xl md:hidden">
+      <nav className="axon-mobile-nav fixed inset-x-0 bottom-0 z-50 grid grid-cols-6 border-t border-white/10 px-1 pb-[max(env(safe-area-inset-bottom),4px)] pt-1 backdrop-blur-xl md:hidden" style={{ background: "rgba(9, 12, 16, 0.96)" }}>
         {NAV.map(item => {
           const Icon = ICONS[item.id] || LayoutDashboard;
           const active = tab === item.id;

@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Axon — Vercel-Style Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================================
+     Vercel.com exact design system for Axon portal
+     ============================================================================ */
+  :root {
+    --vc-black: #000000;
+    --vc-dark-900: #090c10;
+    --vc-dark-800: #0e141b;
+    --vc-dark-700: #171e26;
+    --vc-dark-600: #222c36;
+    --vc-dark-500: #303c47;
+    --vc-dark-400: #657280;
+    --vc-dark-300: #8b98a5;
+    --vc-dark-200: #b2bdca;
+    --vc-dark-100: #d8dde6;
+    --vc-dark-50: #e9edf1;
+    --vc-white: #ffffff;
+    --vc-accent: #6366f1;
+    --vc-accent-subtle: rgba(99, 102, 241, 0.12);
+    --vc-success: #0ea5e9;
+    --vc-warning: #f59e0b;
+    --vc-danger: #ef4444;
+
+    --bg: var(--vc-dark-900);
+    --bg-surface: var(--vc-dark-800);
+    --bg-surface-raised: var(--vc-dark-700);
+    --bg-hover: var(--vc-dark-600);
+    --border: var(--vc-dark-500);
+    --border-strong: var(--vc-dark-400);
+    --text-main: var(--vc-white);
+    --text-muted: var(--vc-dark-300);
+    --text-soft: var(--vc-dark-400);
+
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    font-family: "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    color: var(--text-main);
+    background: var(--bg);
+    color-scheme: dark;
+  }
+  a { color: inherit; text-decoration: none; }
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  /* ============================ Layout ============================ */
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Top bar */
+  .topbar {
+    height: 64px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(9, 12, 16, 0.96);
+    backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+  }
+  .topbar-left, .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .logo {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, var(--vc-dark-600), var(--vc-dark-400));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 11px;
+    color: var(--vc-white);
+    border: 1px solid var(--border);
+  }
+  .brand {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    color: var(--text-main);
+  }
+  .search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--bg-surface);
+    min-width: 280px;
+    flex: 1;
+    max-width: 420px;
+  }
+  .search input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-muted);
+    font-size: 12px;
+    flex: 1;
+  }
+  .search input::placeholder { color: var(--text-soft); }
+  .topbar-right .user-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--bg-surface);
+    color: var(--text-main);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 12px;
+  }
+
+  /* Main content */
+  .main {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 260px;
+    border-right: 1px solid var(--border);
+    background: var(--bg-surface);
+    display: flex;
+    flex-direction: column;
+    transition: width 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .sidebar.collapsed { width: 72px; }
+  .sidebar-brand {
+    height: 64px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 16px;
+  }
+  .sidebar-brand .brand-text { display: none; }
+  .sidebar.collapsed .sidebar-brand .brand-text { display: block; }
+  .sidebar-brand .brand-text { font-size: 17px; font-weight: 800; letter-spacing: -0.05em; }
+  .sidebar-brand .brand-text.collapsed-only { display: none; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-soft); margin-top: 4px; }
+  .sidebar.collapsed .brand-text { display: none; }
+  .sidebar.collapsed .brand-text.collapsed-only { display: block; }
+
+  .nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 12px;
+    display: flex;
+    flex-direction: column;
+  }
+  .nav-group { margin-bottom: 28px; }
+  .nav-caption {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    padding: 0 12px 8px;
+  }
+  .nav-list { display: flex; flex-direction: column; gap: 4px; }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 40px;
+    padding: 0 10px;
+    border-radius: 6px;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 500;
+    transition: var(--transition);
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .nav-item:hover {
+    color: var(--text-main);
+    background: var(--bg-hover);
+  }
+  .nav-item.active {
+    color: var(--text-main);
+    background: var(--vc-accent-subtle);
+    border-left: 3px solid var(--vc-accent);
+    padding-left: 7px;
+  }
+  .nav-item .icon { width: 20px; flex-shrink: 0; color: var(--text-soft); }
+  .nav-item.active .icon { color: var(--text-main); }
+  .sidebar.collapsed .nav-item .label { display: none; }
+  .sidebar.collapsed .nav-item { justify-content: center; padding: 0; }
+
+  .sidebar-bottom {
+    padding: 12px;
+    border-top: 1px solid var(--border);
+    margin-top: auto;
+  }
+  .sidebar-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .sidebar-profile:hover { background: var(--bg-hover); }
+  .sidebar-profile .info { display: flex; flex-direction: column; min-width: 0; }
+  .sidebar.collapsed .sidebar-profile .info { display: none; }
+  .sidebar-profile .name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sidebar-profile .email { font-size: 11px; color: var(--text-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Content area */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 32px 40px;
+  }
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+  }
+  .page-header h1 {
+    font-size: clamp(24px, 3vw, 32px);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    color: var(--text-main);
+    margin: 0;
+  }
+  .page-header p {
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.6;
+    max-width: 600px;
+    margin: 6px 0 0;
+  }
+
+  /* Stat grid */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .stat-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+  }
+  .stat-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    background: var(--bg-hover);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .stat-info strong {
+    display: block;
+    font-size: 20px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-main);
+  }
+  .stat-info small {
+    color: var(--text-muted);
+    font-size: 11px;
+    margin-top: 2px;
+  }
+
+  /* Cards grid */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+    transition: var(--transition);
+  }
+  .card:hover { border-color: var(--border-strong); }
+  .card-header {
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-header h3 { font-size: 14px; font-weight: 600; color: var(--text-main); }
+  .card-body { padding: 16px; }
+
+  /* Badge */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+  .badge.success { border-color: rgba(14, 165, 233, 0.2); color: var(--vc-success); background: rgba(14, 165, 233, 0.08); }
+  .badge.warning { border-color: rgba(245, 158, 11, 0.2); color: var(--vc-warning); background: rgba(245, 158, 11, 0.08); }
+  .badge.danger { border-color: rgba(239, 68, 68, 0.2); color: var(--vc-danger); background: rgba(239, 68, 68, 0.08); }
+
+  /* Button */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 500;
+    transition: var(--transition);
+  }
+  .btn:hover { border-color: var(--border-strong); background: var(--bg-hover); }
+  .btn-primary { background: var(--vc-black); color: var(--vc-white); border-color: var(--vc-black); }
+  .btn-primary:hover { background: var(--vc-dark-500); border-color: var(--vc-dark-500); }
+
+  /* Input */
+  .input {
+    height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    color: var(--text-main);
+    font-size: 13px;
+    width: 100%;
+  }
+  .input:focus { outline: none; border-color: var(--vc-accent); box-shadow: 0 0 0 3px var(--vc-accent-subtle); }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  td { padding: 12px 16px; border-bottom: 1px solid var(--border); color: var(--text-main); }
+  tr:hover td { background: var(--bg-hover); }
+
+  /* Empty state */
+  .empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 300px;
+    padding: 48px 24px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-lg);
+    color: var(--text-muted);
+    text-align: center;
+  }
+  .empty h2 { color: var(--text-main); font-size: 18px; font-weight: 600; margin-top: 16px; }
+  .empty p { color: var(--text-muted); font-size: 14px; line-height: 1.6; max-width: 420px; margin-top: 8px; }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    .sidebar { position: absolute; z-index: 50; transform: translateX(-100%); transition: transform 0.2s; }
+    .sidebar.open { transform: translateX(0); }
+    .content { padding: 20px; }
+    .stat-grid { grid-template-columns: 1fr; }
+    .topbar-right { gap: 8px; }
+    .topbar-right span { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="topbar">
+    <div class="topbar-left">
+      <div class="logo">AX</div>
+      <div class="brand">Axon</div>
+    </div>
+    <div class="search">
+      <span style="color:var(--text-soft); font-size:12px;">&#8226;&#8226;&#8226;</span>
+      <input type="text" placeholder="Search workspace…">
+    </div>
+    <div class="topbar-right">
+      <button class="user-btn">
+        <div class="avatar">JD</div>
+        <span>Jane Doe</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="main">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo">AX</div>
+        <div class="brand-text">
+          <div>Axon</div>
+          <div class="collapsed-only">AX</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <div class="nav-group">
+          <div class="nav-caption">Workspace</div>
+          <div class="nav-list">
+            <div class="nav-item active">
+              <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+              <span class="label">Overview</span>
+            </div>
+            <div class="nav-item">
+              <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+              <span class="label">Integrations</span>
+            </div>
+            <div class="nav-item">
+              <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.747 0-3.332.477-4.5 1.253"></path></svg>
+              <span class="label">Projects</span>
+            </div>
+            <div class="nav-item">
+              <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+              <span class="label">Files</span>
+            </div>
+            <div class="nav-item">
+              <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+              <span class="label">AI Accounts</span>
+            </div>
+            <div class="nav-item">
+              <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path></svg>
+              <span class="label">Tools</span>
+            </div>
+            <div class="nav-item">
+              <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              <span class="label">Activity</span>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-profile">
+          <div class="avatar">JD</div>
+          <div class="info">
+            <div class="name">Jane Doe</div>
+            <div class="email">jane@example.com</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="page-header">
+        <div>
+          <h1>Overview</h1>
+          <p>Your Axon account at a glance — shared context across all connected AI agents.</p>
+        </div>
+        <button class="btn btn-primary">New Project</button>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-icon">🧠</div>
+          <div class="stat-info"><strong>1,284</strong><small>memories stored</small></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🔗</div>
+          <div class="stat-info"><strong>42</strong><small>active handoffs</small></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🤖</div>
+          <div class="stat-info"><strong>6</strong><small>connected agents</small></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📁</div>
+          <div class="stat-info"><strong>3</strong><small>memory pools</small></div>
+        </div>
+      </div>
+
+      <div class="cards-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3>Recent Activity</h3>
+            <span class="badge success">● Active</span>
+          </div>
+          <div class="card-body">
+            <table>
+              <thead>
+                <tr><th style="width:30%">Agent</th><th>Action</th><th style="width:20%">Time</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Claude Code</strong></td><td>Saved memory: API schema change</td><td>2m ago</td></tr>
+                <tr><td><strong>Antigravity</strong></td><td>Handed off task: refactor auth</td><td>15m ago</td></tr>
+                <tr><td><strong>OpenCode</strong></td><td>Resolved blocker: Vercel deploy</td><td>1h ago</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Connected Integrations</h3>
+          </div>
+          <div class="card-body">
+            <table>
+              <tbody>
+                <tr><td>GitHub</td><td><span class="badge success">Connected</span></td></tr>
+                <tr><td>Vercel</td><td><span class="badge success">Connected</span></td></tr>
+                <tr><td>Supabase</td><td><span class="badge warning">Not configured</span></td></tr>
+                <tr><td>Canva</td><td><span class="badge danger">Not connected</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Pending Tasks</h3>
+          </div>
+          <div class="card-body">
+            <table>
+              <tbody>
+                <tr><td>Update docs</td><td><span class="badge warning">Pending</span></td></tr>
+                <tr><td>Fix login flow</td><td><span class="badge warning">Pending</span></td></tr>
+                <tr><td>Deploy to prod</td><td><span class="badge success">Approved</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

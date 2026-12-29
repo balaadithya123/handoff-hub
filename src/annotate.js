@@ -1,3 +1,11 @@
+/**
+ * annotate.js — Tool annotations for the Graphify-based Axon MCP server.
+ *
+ * Annotations tell AI apps (and directory reviewers) what each tool does
+ * before it is called. All memory tools now use the Graphify knowledge
+ * graph as primary storage.
+ */
+
 import { isOwner } from './owner.js';
 import { mutate, project, opsProject } from './store.js';
 
@@ -5,20 +13,34 @@ import { mutate, project, opsProject } from './store.js';
 const T = (title, ro, destructive = false, open = false) => ({ title, readOnlyHint: ro, destructiveHint: ro ? false : destructive, idempotentHint: ro, openWorldHint: open });
 
 const ANNOTATIONS = {
-  remember: T('Save memory', false),
-  recall: T('Recall memory', true),
-  sync_context: T('Sync context', true),
-  record_event: T('Log an event', false),
-  recent_events: T('Read recent events', true),
-  get_project_state: T('Read project state', true),
-  update_project_state: T('Update project state', false, true),
-  add_blocker: T('Add a blocker', false),
-  resolve_blocker: T('Resolve a blocker', false, true),
-  set_integration: T('Register an integration', false),
-  list_projects: T('List projects', true),
-  hand_off_task: T('Hand off a task', false),
-  get_my_handoffs: T('List my handoffs', true),
-  complete_handoff: T('Complete a handoff', false),
+  // Graphify memory — PRIMARY
+  g_remember: T('Save memory to graph', false),
+  g_recall: T('Recall memory from graph', true),
+  g_add_decision: T('Add decision to graph', false),
+  g_list_decisions: T('List decisions from graph', true),
+  g_add_blocker: T('Add blocker to graph', false),
+  g_list_blockers: T('List blockers from graph', true),
+  g_resolve_blocker: T('Resolve blocker in graph', false, true),
+  g_create_task: T('Create task/handoff in graph', false),
+  g_list_tasks: T('List tasks from graph', true),
+  g_complete_task: T('Complete task in graph', false, true),
+  g_record_event: T('Log event to graph', false),
+  g_list_events: T('List events from graph', true),
+  g_get_project_state: T('Read project state from graph', true),
+  g_update_project_state: T('Update project state in graph', false, true),
+  g_claim_resource: T('Claim resource in graph', false),
+  g_list_claims: T('List claims from graph', true),
+  g_release_claim: T('Release claim in graph', false, true),
+  g_request_approval: T('Request approval in graph', false),
+  g_list_approvals: T('List approvals from graph', true),
+  g_decide_approval: T('Decide approval in graph', false, true),
+  g_set_integration: T('Register integration in graph', false),
+  g_list_integrations: T('List integrations from graph', true),
+  g_sync_context: T('Sync context from graph', true),
+  g_migrate: T('Migrate old state to graph', false, true),
+  g_health: T('Graphify health check', true),
+
+  // OAuth / app connections (unchanged)
   list_oauth_clients: T('List AI apps with access', true),
   revoke_oauth_sessions: T('Revoke AI app access', false, true),
   canva_connect: T('Connect Canva', false, false, true),
@@ -42,25 +64,29 @@ const OWNER_ONLY = ['github_get_file', 'github_commit_file', 'github_commit_file
 
 // High-frequency / pure-read tools — skip so Activity is not flooded.
 const AUTO_LOG_SKIP = new Set([
-  'recall',
-  'recent_events',
-  'get_project_state',
-  'list_projects',
+  'g_recall',
+  'g_list_events',
+  'g_get_project_state',
+  'g_list_decisions',
+  'g_list_blockers',
+  'g_list_tasks',
+  'g_list_claims',
+  'g_list_approvals',
+  'g_list_integrations',
   'list_oauth_clients',
   'list_claims',
   'list_approvals',
   'connected_apps',
   'app_list_tools',
   'whats_new',
-  'handoff_brief',
-  'sync_context',
+  'g_sync_context',
   'agent_stats',
   'allowlist_list',
-  'get_my_handoffs',
   'canva_list_designs',
   'canva_get_design',
   'github_get_file',
-  'vercel_get_deployment'
+  'vercel_get_deployment',
+  'g_health'
 ]);
 
 const SECRET_KEY = /^(?:.*(?:api[_-]?key|access[_-]?token|refresh[_-]?token|secret|password|passwd|authorization|auth[_-]?token|bearer|private[_-]?key|client[_-]?secret|session[_-]?token|cookie).*)$/i;
@@ -119,8 +145,9 @@ function pickProjectId(args) {
   return null;
 }
 
-// The activity log must not make the caller wait. On Vercel, waitUntil keeps the function alive after the
-// response is sent; elsewhere (or if unavailable) we fall back to waiting, as before.
+// The activity log must not make the caller wait. On Vercel, waitUntil keeps the
+// function alive after the response is sent; elsewhere (or if unavailable) we fall
+// back to waiting, as before.
 function runAfterResponse(promise) {
   try {
     const ctx = globalThis[Symbol.for('@vercel/request-context')]?.get?.();
@@ -153,7 +180,6 @@ async function writeAutoLog(userId, entry) {
       p.events = p.events.slice(0, 100);
     });
   } catch (err) {
-    // Never break the real tool call because logging failed.
     console.error('HUB_AUTO_LOG write failed:', err?.message || err);
   }
 }
@@ -176,7 +202,6 @@ function wrapTool(name, tool, userId) {
   const wrapped = async (...callArgs) => {
     const started = Date.now();
     const at = new Date().toISOString();
-    // MCP SDK typically calls handler(args, extra)
     const args = callArgs[0] && typeof callArgs[0] === 'object' && !Array.isArray(callArgs[0]) ? callArgs[0] : {};
     let ok = true;
     let error = null;

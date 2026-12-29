@@ -1,762 +1,486 @@
 @import "tailwindcss";
 @import "./styles/tokens.css";
 @import "./styles/base.css";
+@import "./styles/vercel-tokens.css";
 
 @theme {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-:root {
-  color-scheme: light;
-  --bg: #f6f5f2;
-  --bg-surface: #ffffff;
-  --bg-subtle: #efeee9;
-  --bg-hover: #eae8e1;
-  --border: #e7e4dc;
-  --border-strong: #d9d5cb;
-  --text-main: #141414;
-  --text-muted: #6f6e68;
-  --text-soft: #9a988f;
-
-  --accent: #141414;
-  --accent2: #3a3a3a;
-  --orange: #141414;
-  --orange-hover: #2a2a2a;
-  --orange-subtle: rgba(20, 20, 20, 0.06);
-  --orange-border: rgba(20, 20, 20, 0.14);
-
-  --pill-green-bg: #e8f0fc;
-  --pill-green-text: #2f6fe0;
-  --pill-green-border: rgba(47, 111, 224, 0.28);
-  --pill-grey-bg: rgba(20, 20, 20, 0.04);
-  --pill-grey-text: #6f6e68;
-  --pill-grey-border: rgba(20, 20, 20, 0.1);
-  --pill-amber-bg: rgba(176, 122, 58, 0.1);
-  --pill-amber-text: #b07a3a;
-  --pill-amber-border: rgba(176, 122, 58, 0.28);
-  --focus-ring: #6f6e68;
-
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
 html, body {
-  background: var(--bg);
-  color: var(--text-main);
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background: var(--c-canvas);
+  color: var(--c-text);
   font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  line-height: 1.5;
+  letter-spacing: -0.005em;
   -webkit-font-smoothing: antialiased;
 }
 
-button:not(:disabled),
-[role="button"]:not(:disabled) {
-  cursor: pointer;
-}
+h1, h2, h3, h4, p { margin: 0; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; cursor: pointer; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
 
+/* ============================================================================
+   Authenticated Axon workspace — Vercel.com design system.
+   Scoped to .axon-dashboard; the public landing page (landing-improved-full.html)
+   and the React Landing component are untouched.
+   ============================================================================ */
 
-
-/* Authenticated Axon workspace — isolated from the public landing and login. */
 .axon-dashboard {
-  --axon-bg: #09090b;
-  --axon-panel: #101012;
-  --axon-panel-raised: #171719;
-  --axon-line: #29292d;
-  --axon-ink: #ededed;
-  --axon-muted: #a1a1aa;
-  --axon-soft: #71717a;
   min-height: 100dvh;
   color-scheme: dark;
-  color: var(--axon-ink);
-  background: var(--axon-bg);
-  font-family: Inter, var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  letter-spacing: -.012em;
-}
-.axon-dashboard aside { background: var(--axon-bg); border-color: var(--axon-line); }
-.axon-dashboard header { background: rgba(9,9,11,.96); border-color: var(--axon-line); backdrop-filter: blur(14px); }
-.axon-dashboard main { max-width: 1600px; padding-top: 20px; padding-bottom: 56px; }
-.axon-dashboard h1,.axon-dashboard h2,.axon-dashboard h3 { letter-spacing: -.035em; }
-.axon-dashboard input,.axon-dashboard select,.axon-dashboard textarea {
-  color: var(--axon-ink); background: #111113; border-color: var(--axon-line);
-}
-.axon-dashboard input::placeholder,.axon-dashboard textarea::placeholder { color: var(--axon-soft); }
-.axon-dashboard input:focus,.axon-dashboard select:focus,.axon-dashboard textarea:focus {
-  outline: 2px solid rgba(212,212,216,.14); border-color: #52525b;
-}
-.axon-dashboard a,.axon-dashboard button { transition: background-color .16s ease,border-color .16s ease,color .16s ease; }
-.axon-dashboard [role="dialog"] { color: var(--axon-ink); background: var(--axon-panel); border-color: var(--axon-line); }
-.axon-dashboard .axon-overview { display: flex; flex-direction: column; gap: 20px; }
-.axon-dashboard .integration-marketplace { display: flex; flex-direction: column; gap: 16px; }
-.axon-dashboard .marketplace-search { width: 100%; max-width: 640px; }
-.axon-dashboard .marketplace-categories { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; }
-.axon-dashboard .marketplace-connected-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(150px,1fr)); gap: 10px; }
-.axon-dashboard .marketplace-app-list { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; }
-.axon-dashboard .marketplace-app-list > li { min-width: 0; }
-.axon-dashboard .marketplace-app-row { min-width: 0; height: 100%; }
-.axon-dashboard .marketplace-app-meta { min-width: 0; }
-.axon-dashboard .marketplace-app-meta > span:last-child { white-space: normal; }
-.axon-dashboard .marketplace-app-row { min-height: 82px; padding: 14px; }
-.axon-dashboard .marketplace-app-meta > span:first-child { font-size: 13px; }
-.axon-dashboard .marketplace-app-meta > span:last-child { font-size: 11px; line-height: 1.45; }
-.axon-dashboard .axon-ai-accounts { color: var(--axon-ink); }
-.axon-dashboard .axon-ai-accounts .aiCard { background: #101012; border: 1px solid #29292d; border-radius: 12px; color: #ededed; }
-.axon-dashboard .axon-ai-accounts .aiName { color: #f4f4f5; }
-.axon-dashboard .axon-ai-accounts .aiMeta,.axon-dashboard .axon-ai-accounts .aiFacts dt { color: #a1a1aa; }
-.axon-dashboard .axon-ai-accounts .aiFacts dd { color: #e4e4e7; }
-.axon-dashboard .axon-ai-accounts .aiAvatar { background: #27272a; color: #f4f4f5; }
-.axon-dashboard .axon-ai-accounts .shInput { background: #18181b; color: #f4f4f5; border-color: #3f3f46; }
-.axon-dashboard .axon-ai-accounts .shBtn { background: #27272a; color: #f4f4f5; border-color: #3f3f46; }
-.axon-dashboard .axon-ai-accounts .shBtn.danger { color: #fca5a5; }
-.axon-dashboard .axon-ai-accounts .shErr { color: #fca5a5; }
-.axon-dashboard .axon-ai-accounts .aiState.on { color: #6ee7b7; }
-.axon-dashboard .axon-ai-accounts .aiState.idle { color: #a1a1aa; }
-.axon-dashboard .axon-ai-accounts .aiFacts { border-color: #29292d; }
-.axon-dashboard .axon-ai-accounts .aiFacts > div { border-color: #29292d; }
-.axon-dashboard .axon-sidebar nav a { min-height: 42px; }
-.axon-dashboard .marketplace-connected-grid button { min-height: 108px; }
-.axon-dashboard nav.axon-mobile-nav { background: rgba(9,9,11,.97); border-color: var(--axon-line); }
-@media (max-width: 1100px) {
-  .axon-dashboard .marketplace-app-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
-}
-@media (max-width: 767px) {
-  .axon-dashboard main { padding: 22px 16px 96px; }
-  .axon-dashboard header { min-height: 58px; padding-inline: 16px; }
-  .axon-dashboard .marketplace-app-list { grid-template-columns: 1fr; }
-  .axon-dashboard .marketplace-categories { padding-bottom: 5px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .axon-dashboard *,.axon-dashboard *::before,.axon-dashboard *::after { transition-duration: .01ms !important; }
-}
-
-/* Activity explorer: consistent dark surfaces and readable event hierarchy. */
-.axon-dashboard .activity-explorer input,.axon-dashboard .activity-explorer select{background:#111113;color:#ededed;border-color:#29292d}.axon-dashboard .activity-explorer input::placeholder{color:#71717a}.axon-dashboard .activity-explorer .activity-list li+li{border-color:#29292d}.axon-dashboard .activity-explorer .activity-detail .detail-card{background:#171719;border-color:#29292d}.axon-dashboard .activity-explorer .activity-detail .detail-label{color:#a1a1aa}.axon-dashboard .activity-explorer .activity-detail .detail-value{color:#f4f4f5}.axon-dashboard .activity-explorer .activity-detail pre{background:#09090b;color:#e4e4e7}
-
-
-/* Axon dashboard design system v2 — shared surfaces, rhythm and typography.
-   These rules are scoped to the authenticated workspace; the public landing page is untouched. */
-.axon-dashboard {
-  --axon-bg: #09090b;
-  --axon-panel: #101012;
-  --axon-panel-soft: #141417;
-  --axon-panel-raised: #19191d;
-  --axon-line: #29292f;
-  --axon-text: #f4f4f5;
-  --axon-muted: #a1a1aa;
-  --axon-faint: #71717a;
-  --axon-accent: #a1a1aa;
-  font-family: "Manrope", Inter, ui-sans-serif, system-ui, sans-serif;
+  color: var(--text-main);
+  background: var(--bg);
+  font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.5;
   letter-spacing: -0.01em;
 }
+
+/* Layout shells use Vercel tokens (defined in vercel-tokens.css). */
 .axon-dashboard main { max-width: 1500px; padding: 26px 32px 60px; }
-.axon-dashboard .axon-page { display: flex; flex-direction: column; gap: 24px; width: 100%; color: var(--axon-text); }
-.axon-dashboard .axon-page-heading { display:flex; align-items:center; justify-content:space-between; gap:20px; padding: 2px 0 6px; }
-.axon-dashboard .axon-page-heading h1 { margin: 5px 0 7px; color:#fafafa; font-size: clamp(28px,3vw,36px); line-height:1.12; font-weight:700; letter-spacing:-.045em; }
-.axon-dashboard .axon-page-heading p:not(.axon-eyebrow) { max-width: 680px; color:#a1a1aa; font-size:14px; line-height:1.65; }
-.axon-dashboard .axon-eyebrow { color:#71717a; font-size:10px; font-weight:700; letter-spacing:.17em; text-transform:uppercase; }
-.axon-dashboard .axon-heading-mark { display:flex; align-items:center; justify-content:center; width:48px; height:48px; flex:none; border:1px solid #303036; border-radius:15px; color:#d4d4d8; background:linear-gradient(145deg,#1c1c20,#101012); }
-.axon-dashboard .axon-stat-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
-.axon-dashboard .axon-stat-card { min-width:0; display:flex; align-items:center; gap:13px; padding:17px 18px; border:1px solid var(--axon-line); border-radius:14px; background:linear-gradient(145deg,#141417,#101012); }
-.axon-dashboard .axon-stat-icon { display:flex; align-items:center; justify-content:center; width:38px; height:38px; flex:none; border:1px solid #34343b; border-radius:11px; background:#1b1b20; color:#d4d4d8; }
-.axon-dashboard .axon-stat-icon.is-warning { color:#fbbf24; border-color:#6b4c21; background:#241b10; }
-.axon-dashboard .axon-stat-copy { display:flex; flex-direction:column; min-width:0; }
-.axon-dashboard .axon-stat-copy strong { color:#fafafa; font-size:22px; line-height:1.15; font-weight:700; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
-.axon-dashboard .axon-stat-copy small { margin-top:4px; color:#85858f; font-size:11px; line-height:1.35; }
-.axon-dashboard .axon-content-section,.axon-dashboard .axon-connect-guide,.axon-dashboard .axon-account-section { min-width:0; }
-.axon-dashboard .axon-content-heading { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:14px; }
-.axon-dashboard .axon-content-heading h2 { color:#f4f4f5; font-size:17px; line-height:1.3; font-weight:700; letter-spacing:-.025em; }
-.axon-dashboard .axon-content-heading p { margin-top:4px; color:#85858f; font-size:12px; line-height:1.5; }
-.axon-dashboard .axon-count-label { flex:none; padding:5px 9px; border:1px solid #303036; border-radius:999px; color:#a1a1aa; background:#151518; font-size:11px; }
-.axon-dashboard .axon-account-section { padding:17px; border:1px solid var(--axon-line); border-radius:16px; background:rgba(16,16,18,.9); }
-.axon-dashboard .axon-section-header { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:1px 1px 16px; margin-bottom:16px; border-bottom:1px solid #28282e; }
-.axon-dashboard .axon-account-avatar,.axon-dashboard .axon-ai-account-icon { display:flex; align-items:center; justify-content:center; width:40px; height:40px; flex:none; border:1px solid #35353c; border-radius:12px; color:#e4e4e7; background:#202025; }
-.axon-dashboard .axon-section-header h2 { overflow:hidden; color:#f4f4f5; font-size:14px; line-height:1.3; font-weight:700; text-overflow:ellipsis; white-space:nowrap; }
-.axon-dashboard .axon-section-header p { margin-top:3px; color:#85858f; font-size:11px; }
-.axon-dashboard .axon-project-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,285px),1fr)); gap:12px; }
-.axon-dashboard .axon-project-card { min-width:0; padding:16px; border:1px solid #2a2a30; border-radius:13px; background:linear-gradient(150deg,#151518 0%,#101012 76%); transition:border-color .16s ease,transform .16s ease,background .16s ease; }
-.axon-dashboard .axon-project-card:hover { border-color:#414149; background:#17171b; transform:translateY(-1px); }
-.axon-dashboard .axon-project-card-top { display:flex; align-items:center; justify-content:space-between; gap:10px; }
-.axon-dashboard .axon-project-symbol { display:flex; align-items:center; justify-content:center; width:36px; height:36px; border:1px solid #33333a; border-radius:10px; color:#d4d4d8; background:#202025; }
-.axon-dashboard .axon-project-title { margin-top:14px; min-height:66px; }
-.axon-dashboard .axon-project-title h3 { overflow:hidden; color:#f4f4f5; font-size:15px; line-height:1.3; font-weight:700; letter-spacing:-.025em; text-overflow:ellipsis; white-space:nowrap; }
-.axon-dashboard .axon-project-title p { display:-webkit-box; overflow:hidden; margin-top:5px; color:#92929c; font-size:11px; line-height:1.5; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
-.axon-dashboard .axon-status-chip { display:inline-flex; align-items:center; gap:6px; width:max-content; max-width:100%; padding:4px 8px; border:1px solid #34343a; border-radius:999px; color:#a1a1aa; background:#1b1b20; font-size:10px; font-weight:600; white-space:nowrap; }
-.axon-dashboard .axon-status-chip > span { width:6px; height:6px; flex:none; border-radius:50%; background:#71717a; }
-.axon-dashboard .axon-status-chip.success { border-color:rgba(52,211,153,.23); color:#6ee7b7; background:rgba(16,185,129,.08); }
-.axon-dashboard .axon-status-chip.success > span { background:#34d399; }
-.axon-dashboard .axon-status-chip.warning { border-color:rgba(251,191,36,.25); color:#fcd34d; background:rgba(245,158,11,.08); }
-.axon-dashboard .axon-project-metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; padding:12px 0; border-top:1px solid #28282e; border-bottom:1px solid #28282e; }
-.axon-dashboard .project-metric { display:flex; align-items:center; gap:8px; min-width:0; }
-.axon-dashboard .project-metric-icon { display:flex; align-items:center; justify-content:center; width:27px; height:27px; flex:none; border-radius:8px; color:#a1a1aa; background:#232329; }
-.axon-dashboard .project-metric-icon.warning { color:#fbbf24; background:#2b2112; }
-.axon-dashboard .project-metric strong,.axon-dashboard .project-metric small { display:block; }
-.axon-dashboard .project-metric strong { color:#e4e4e7; font-size:12px; line-height:1.15; font-weight:700; font-variant-numeric:tabular-nums; }
-.axon-dashboard .project-metric small { margin-top:2px; color:#777782; font-size:9px; }
-.axon-dashboard .axon-project-card-footer { display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:12px; }
-.axon-dashboard .axon-project-card-footer > span:first-child { display:flex; align-items:center; gap:5px; min-width:0; color:#85858f; font-size:10px; }
-.axon-dashboard .axon-feed-active { display:flex; align-items:center; gap:5px; color:#6ee7b7; font-size:10px; font-weight:600; }
-.axon-dashboard .axon-project-activity { margin-top:12px; border-top:1px solid #28282e; padding-top:10px; }
-.axon-dashboard .axon-project-activity summary { display:flex; align-items:center; gap:7px; cursor:pointer; color:#a1a1aa; font-size:11px; font-weight:600; list-style:none; }
-.axon-dashboard .axon-project-activity summary::-webkit-details-marker { display:none; }
-.axon-dashboard .axon-project-activity summary span { margin-left:auto; color:#71717a; font-size:10px; font-variant-numeric:tabular-nums; }
-.axon-dashboard .axon-project-summary { margin-top:10px; padding:10px; border:1px solid #2b2b31; border-radius:9px; color:#c4c4cc; background:#18181c; font-size:11px; line-height:1.55; }
-.axon-dashboard .axon-project-activity ol { display:flex; flex-direction:column; gap:7px; margin-top:10px; }
-.axon-dashboard .axon-project-activity li { display:grid; grid-template-columns:1fr auto; gap:3px 9px; padding:8px 9px; border-radius:8px; background:#18181c; }
-.axon-dashboard .axon-event-time { grid-column:1/-1; color:#71717a; font-size:9px; }
-.axon-dashboard .axon-event-agent { color:#a5b4fc; font-size:10px; font-weight:700; }
-.axon-dashboard .axon-event-action { color:#d4d4d8; font-size:10px; font-weight:600; text-align:right; text-transform:capitalize; }
-.axon-dashboard .axon-event-text { grid-column:1/-1; overflow-wrap:anywhere; color:#92929c; font-size:10px; }
-.axon-dashboard .axon-muted-note { margin-top:9px; color:#777782; font-size:11px; }
-.axon-dashboard .axon-inline-empty { display:flex; align-items:center; gap:10px; padding:15px; border:1px dashed #37373e; border-radius:11px; color:#85858f; background:#121215; }
-.axon-dashboard .axon-inline-empty > span { display:flex; flex-direction:column; gap:3px; }
-.axon-dashboard .axon-inline-empty strong { color:#d4d4d8; font-size:12px; font-weight:600; }
-.axon-dashboard .axon-inline-empty small { color:#777782; font-size:10px; }
-.axon-dashboard .axon-create-pool { display:grid; grid-template-columns:minmax(180px,.8fr) minmax(0,1.5fr); align-items:center; gap:18px; margin-top:14px; padding:15px; border:1px solid #29292f; border-radius:12px; background:#131316; }
-.axon-dashboard .axon-create-copy { display:flex; align-items:center; gap:10px; min-width:0; }
-.axon-dashboard .axon-create-copy > span:last-child { display:flex; flex-direction:column; gap:3px; }
-.axon-dashboard .axon-create-copy strong { color:#e4e4e7; font-size:12px; }
-.axon-dashboard .axon-create-copy small { color:#777782; font-size:10px; line-height:1.45; }
-.axon-dashboard .axon-create-icon { display:flex; align-items:center; justify-content:center; width:34px; height:34px; flex:none; border:1px solid #37373e; border-radius:10px; color:#e4e4e7; background:#222228; }
-.axon-dashboard .axon-project-create-form { display:flex; flex-wrap:wrap; align-items:center; gap:8px; min-width:0; }
-.axon-dashboard .axon-project-create-form input { min-width:0; flex:1 1 135px; width:100%; height:37px; padding:0 11px; border:1px solid #34343b; border-radius:9px; color:#ededed; background:#0b0b0d; font:inherit; font-size:11px; }
-.axon-dashboard .axon-project-create-form input::placeholder { color:#71717a; }
-.axon-dashboard .axon-action-button { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:32px; padding:7px 10px; border:1px solid #37373e; border-radius:8px; color:#d4d4d8; background:#202025; font-size:10px; font-weight:600; line-height:1.2; white-space:nowrap; transition:background .15s ease,border-color .15s ease,color .15s ease; }
-.axon-dashboard .axon-action-button:hover:not(:disabled) { border-color:#52525b; color:#fff; background:#29292f; }
-.axon-dashboard .axon-action-button:disabled { opacity:.5; cursor:not-allowed; }
-.axon-dashboard .axon-action-button.primary { border-color:#e4e4e7; color:#111113; background:#e4e4e7; }
-.axon-dashboard .axon-action-button.primary:hover:not(:disabled) { border-color:#fff; background:#fff; color:#000; }
-.axon-dashboard .axon-action-button.danger { border-color:rgba(248,113,113,.25); color:#fca5a5; background:rgba(127,29,29,.12); }
-.axon-dashboard .axon-inline-input { width:100%; min-width:0; height:34px; padding:0 9px; border:1px solid #484850; border-radius:8px; color:#f4f4f5; background:#0d0d10; font:inherit; font-size:12px; }
-.axon-dashboard .axon-inline-error { display:flex; align-items:center; gap:5px; margin-top:7px; color:#fca5a5; font-size:10px; line-height:1.4; }
-.axon-dashboard .axon-empty-state { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:230px; padding:28px; border:1px dashed #38383f; border-radius:15px; color:#85858f; background:#111114; text-align:center; }
-.axon-dashboard .axon-empty-state > svg { margin-bottom:12px; color:#a1a1aa; }
-.axon-dashboard .axon-empty-state h2,.axon-dashboard .axon-empty-state h3 { color:#f4f4f5; font-size:15px; font-weight:700; }
-.axon-dashboard .axon-empty-state p { max-width:430px; margin-top:6px; color:#85858f; font-size:12px; line-height:1.55; }
-.axon-dashboard .axon-empty-state.compact { min-height:160px; }
-.axon-dashboard .axon-primary-link { display:inline-flex; align-items:center; gap:6px; margin-top:14px; color:#e4e4e7; font-size:11px; font-weight:700; }
-.axon-dashboard .axon-page-footnote { display:flex; align-items:center; gap:7px; color:#71717a; font-size:10px; line-height:1.5; }
-.axon-dashboard .axon-ai-account-list { display:flex; flex-direction:column; gap:12px; }
-.axon-dashboard .axon-ai-account { overflow:hidden; border:1px solid #2a2a30; border-radius:15px; background:linear-gradient(145deg,#141417,#101012 72%); }
-.axon-dashboard .axon-ai-account-header { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:16px 18px; border-bottom:1px solid #29292f; }
-.axon-dashboard .axon-ai-account-header h3 { color:#f4f4f5; font-size:14px; font-weight:700; }
-.axon-dashboard .axon-ai-account-header p { margin-top:3px; color:#85858f; font-size:10px; }
-.axon-dashboard .axon-ai-account-status { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:7px; }
-.axon-dashboard .axon-ai-account-body { padding:15px 18px 18px; }
-.axon-dashboard .axon-ai-clients-heading { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; color:#d4d4d8; font-size:11px; font-weight:700; }
-.axon-dashboard .axon-ai-clients-heading small { color:#71717a; font-size:10px; font-weight:500; }
-.axon-dashboard .axon-ai-client-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr)); gap:10px; }
-.axon-dashboard .axon-ai-client { min-width:0; padding:13px; border:1px solid #303038; border-radius:12px; background:#101013; }
-.axon-dashboard .axon-ai-client-main { display:flex; align-items:center; gap:10px; min-width:0; }
-.axon-dashboard .axon-ai-client-initial { display:flex; align-items:center; justify-content:center; width:36px; height:36px; flex:none; border:1px solid #3b3b43; border-radius:10px; color:#e4e4e7; background:#222228; font-size:13px; font-weight:700; }
-.axon-dashboard .axon-ai-client-main h4 { overflow:hidden; color:#f4f4f5; font-size:12px; font-weight:700; text-overflow:ellipsis; white-space:nowrap; }
-.axon-dashboard .axon-ai-client-main p { margin-top:2px; color:#71717a; font-size:9px; }
-.axon-dashboard .axon-ai-client-meta { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; margin-top:12px; padding:9px 0; border-top:1px solid #29292f; border-bottom:1px solid #29292f; }
-.axon-dashboard .axon-ai-client-meta > span { display:grid; grid-template-columns:14px 1fr; align-items:center; gap:1px 5px; color:#85858f; }
-.axon-dashboard .axon-ai-client-meta svg { grid-row:1/3; }
-.axon-dashboard .axon-ai-client-meta small { color:#71717a; font-size:9px; }
-.axon-dashboard .axon-ai-client-meta strong { color:#d4d4d8; font-size:10px; font-weight:600; }
-.axon-dashboard .axon-ai-client-actions { display:flex; flex-wrap:wrap; gap:7px; margin-top:10px; }
-.axon-dashboard .axon-inline-confirm,.axon-dashboard .axon-unlink-confirm { margin-top:10px; padding:10px; border:1px solid #4b3030; border-radius:9px; background:#1d1415; }
-.axon-dashboard .axon-inline-confirm p,.axon-dashboard .axon-unlink-confirm p { margin-bottom:9px; color:#d4d4d8; font-size:10px; line-height:1.5; }
-.axon-dashboard .axon-ai-account-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 18px; border-top:1px solid #29292f; background:#111114; }
-.axon-dashboard .axon-ai-account-rename { display:flex; flex-direction:column; align-items:flex-start; gap:5px; min-width:0; }
-.axon-dashboard .axon-footer-label,.axon-dashboard .axon-field-label { display:block; color:#777782; font-size:9px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
-.axon-dashboard .axon-account-name-control { min-width:0; color:#e4e4e7; font-size:11px; }
-.axon-dashboard .axon-account-name-control small { color:#71717a; font-size:9px; }
-.axon-dashboard .axon-unlink-confirm { width:min(100%,310px); }
-.axon-dashboard .axon-connect-guide { padding:18px; border:1px solid #2a2a30; border-radius:15px; background:#101013; }
-.axon-dashboard .axon-guide-icon { display:flex; align-items:center; justify-content:center; width:36px; height:36px; border:1px solid #34343b; border-radius:10px; color:#d4d4d8; background:#1d1d22; }
-.axon-dashboard .axon-endpoint-row { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:14px; padding:12px; border:1px solid #303038; border-radius:10px; background:#0b0b0d; }
-.axon-dashboard .axon-endpoint-row code { display:block; margin-top:5px; overflow-wrap:anywhere; color:#e4e4e7; font-size:11px; }
-.axon-dashboard .axon-secure-note { display:flex; align-items:center; gap:6px; flex:none; color:#6ee7b7; font-size:10px; }
-.axon-dashboard .axon-guide-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:12px; }
-.axon-dashboard .axon-guide-step { display:flex; align-items:flex-start; gap:10px; min-width:0; padding:12px; border:1px solid #29292f; border-radius:10px; background:#151518; }
-.axon-dashboard .axon-step-number { color:#a1a1aa; font-size:10px; font-weight:800; letter-spacing:.06em; }
-.axon-dashboard .axon-guide-step strong { color:#e4e4e7; font-size:11px; }
-.axon-dashboard .axon-guide-step p { margin-top:4px; color:#85858f; font-size:10px; line-height:1.5; }
-.axon-dashboard .axon-guide-step code { color:#d4d4d8; font-size:9px; }
-.axon-dashboard .axon-link-code-area { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:12px; padding:12px; border:1px solid #303038; border-radius:10px; background:#151518; }
-.axon-dashboard .axon-link-code-area p { margin-top:4px; color:#85858f; font-size:10px; }
-.axon-dashboard .axon-link-code-control { min-width:0; }
-.axon-dashboard .axon-generated-code { min-width:230px; }
-.axon-dashboard .axon-generated-code > div { display:flex; align-items:center; gap:9px; margin-top:5px; }
-.axon-dashboard .axon-generated-code code { color:#f4f4f5; font-size:21px; font-weight:800; letter-spacing:.16em; }
-.axon-dashboard .axon-generated-code p { margin-top:6px; max-width:360px; color:#a1a1aa; font-size:10px; line-height:1.5; }
-.axon-dashboard .axon-text-button { display:inline-flex; align-items:center; gap:5px; margin-top:7px; color:#a1a1aa; font-size:10px; }
-.axon-dashboard .axon-unlock-field { display:flex; flex-direction:column; gap:5px; }
-.axon-dashboard .axon-unlock-field input { height:34px; padding:0 9px; border:1px solid #383840; border-radius:8px; color:#ededed; background:#0b0b0d; font:inherit; font-size:11px; }
-.axon-dashboard .axon-client-help { margin-top:12px; border-top:1px solid #29292f; padding-top:11px; }
-.axon-dashboard .axon-client-help summary { cursor:pointer; color:#a1a1aa; font-size:10px; font-weight:600; }
-.axon-dashboard .axon-client-help-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:10px; }
-.axon-dashboard .axon-client-help-grid p { display:flex; flex-direction:column; gap:4px; padding:10px; border:1px solid #2b2b31; border-radius:8px; color:#85858f; background:#151518; font-size:9px; line-height:1.45; }
-.axon-dashboard .axon-client-help-grid strong { color:#e4e4e7; font-size:10px; }
-.axon-dashboard .axon-client-help-grid code { overflow-wrap:anywhere; color:#a1a1aa; font-size:9px; }
-.axon-dashboard .axon-ai-legacy-client { display:flex; align-items:center; gap:9px; padding:12px; border:1px solid #303038; border-radius:10px; background:#101013; }
-.axon-dashboard .axon-ai-legacy-client > span:last-child { display:flex; flex-direction:column; gap:3px; }
-.axon-dashboard .axon-ai-legacy-client strong { color:#e4e4e7; font-size:11px; }
-.axon-dashboard .axon-ai-legacy-client small { color:#71717a; font-size:9px; }
-.axon-dashboard .axon-integration-marketplace .marketplace-app-row { border-color:#29292f; background:#101012; }
-.axon-dashboard .integration-marketplace { gap:22px; }
-.axon-dashboard .integration-marketplace > div:first-child h1 { color:#f4f4f5; font-size:34px; font-weight:700; letter-spacing:-.045em; }
-.axon-dashboard .integration-marketplace > div:first-child p:last-child { color:#92929c; }
-.axon-dashboard .integration-marketplace .marketplace-app-row { min-height:82px; border-radius:12px; }
-.axon-dashboard .integration-marketplace .marketplace-app-row:hover { border-color:#414149; background:#17171b; }
-.axon-dashboard .integration-marketplace .marketplace-categories button { padding:8px 13px; border-radius:999px; }
-.axon-dashboard .integration-marketplace .marketplace-categories button[aria-pressed="true"] { border-color:#e4e4e7; color:#111113; background:#e4e4e7; }
-.axon-dashboard .integration-marketplace .marketplace-connected-grid button { border-radius:12px; background:#101012; }
-.axon-dashboard .integration-marketplace .marketplace-connected-grid button:hover { background:#17171b; }
-.axon-dashboard .integration-marketplace .marketplace-connected-grid h2 { color:#f4f4f5; }
-.axon-dashboard .integration-marketplace .marketplace-app-meta > span:first-child { color:#f4f4f5; font-size:12px; }
-.axon-dashboard .integration-marketplace .marketplace-app-meta > span:last-child { color:#85858f; font-size:10px; }
-.axon-dashboard .axon-sidebar { width:auto; }
-.axon-dashboard .axon-sidebar nav a { min-height:44px; border-radius:10px; }
-.axon-dashboard .axon-sidebar nav a[aria-current="page"] { background:#1b1b20; box-shadow:inset 2px 0 0 #d4d4d8; }
-.axon-dashboard .axon-sidebar nav a span { font-size:12px; }
-.axon-dashboard .axon-sidebar .sidebar-brand { letter-spacing:-.02em; }
-.axon-dashboard .axon-sidebar > div:first-child { height:64px; }
-.axon-dashboard .axon-topbar { height:64px; }
-.axon-dashboard nav.axon-mobile-nav { background:rgba(9,9,11,.97); border-color:var(--axon-line); }
-.axon-dashboard .axon-mobile-nav a { min-height:48px; font-size:10px; }
-.axon-dashboard .axon-mobile-nav a[aria-current="page"] { color:#fafafa; background:#1b1b20; }
-.axon-dashboard .activity-explorer { gap:14px; }
-.axon-dashboard .activity-explorer input,.axon-dashboard .activity-explorer select { height:40px; border-radius:10px; border-color:#303038; color:#ededed; background:#111114; font-family:inherit; font-size:12px; }
-.axon-dashboard .activity-explorer input::placeholder { color:#71717a; }
-.axon-dashboard .activity-explorer .activity-list { overflow:hidden; border-color:#29292f; background:#101012; }
-.axon-dashboard .activity-explorer .activity-list ul { divide-color:#29292f; }
-.axon-dashboard .activity-explorer .activity-list li+li { border-color:#29292f; }
-.axon-dashboard .activity-explorer .activity-list button { color:#e4e4e7; }
-.axon-dashboard .activity-explorer .activity-list button:hover { background:#171719; }
-.axon-dashboard .activity-explorer .activity-detail { background:rgba(0,0,0,.72); }
-.axon-dashboard .activity-explorer .activity-detail aside { background:#101012; border-color:#29292f; color:#ededed; }
-.axon-dashboard .activity-explorer .detail-card { border-color:#29292f; background:#171719; }
-.axon-dashboard .activity-explorer .detail-label { color:#a1a1aa; }
-.axon-dashboard .activity-explorer .detail-value { color:#f4f4f5; }
-.axon-dashboard .activity-explorer pre { background:#09090b; color:#e4e4e7; }
-.axon-dashboard .axon-page-footnote svg { flex:none; }
+.axon-dashboard .axon-page { display: flex; flex-direction: column; gap: 24px; width: 100%; }
+.axon-dashboard .axon-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.axon-dashboard .axon-project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 285px), 1fr));
+  gap: 12px;
+}
+.axon-dashboard .axon-create-pool {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.8fr) minmax(0, 1.5fr);
+  align-items: center;
+  gap: 18px;
+  margin-top: 14px;
+  padding: 15px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-raised);
+  border: 1px solid var(--border);
+}
+
+/* Project card — Vercel surface style */
+.axon-dashboard .axon-project-card {
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+}
+.axon-dashboard .axon-project-card:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-hover);
+}
+.axon-dashboard .axon-project-symbol {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+}
+.axon-dashboard .axon-project-title h3 {
+  overflow: hidden;
+  color: var(--text-main);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.axon-dashboard .axon-project-title p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 5px;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.5;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.axon-dashboard .axon-project-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.axon-dashboard .project-metric {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.axon-dashboard .project-metric-icon {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 8px;
+  color: var(--text-muted);
+  background: var(--bg-hover);
+}
+.axon-dashboard .project-metric strong {
+  display: block;
+  color: var(--text-main);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.axon-dashboard .project-metric small {
+  margin-top: 2px;
+  color: var(--text-soft);
+  font-size: 9px;
+}
+
+/* AI account card */
+.axon-dashboard .axon-ai-client {
+  min-width: 0;
+  padding: 13px;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+}
+.axon-dashboard .axon-ai-client-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  gap: 10px;
+}
+
+/* Status chip + empty state reuse Vercel badge/empty-state tokens. */
+.axon-dashboard .axon-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  background: transparent;
+}
+
+/* Section headers + page footnote */
+.axon-dashboard .axon-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 1px 1px 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.axon-dashboard .axon-section-header h2 {
+  overflow: hidden;
+  color: var(--text-main);
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.axon-dashboard .axon-page-footnote {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-soft);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* Sidebar — Vercel rail */
+.axon-dashboard .axon-sidebar {
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border);
+  box-shadow: 8px 0 24px rgba(0, 0, 0, 0.18);
+}
+.axon-dashboard .axon-sidebar-brand {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 17px;
+  border-bottom: 1px solid var(--border);
+}
+.axon-dashboard .axon-brand-link { display: flex; align-items: center; gap: 11px; min-width: 0; text-decoration: none; }
+.axon-dashboard .axon-brand-symbol {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-raised);
+}
+.axon-dashboard .axon-brand-copy { display: flex; flex-direction: column; line-height: 1; }
+.axon-dashboard .axon-brand-copy strong {
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -0.06em;
+  color: var(--text-main);
+}
+.axon-dashboard .axon-brand-copy small {
+  margin-top: 6px;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: var(--text-soft);
+}
+.axon-dashboard .axon-sidebar-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 25px 12px;
+}
+.axon-dashboard .axon-nav-group + .axon-nav-group { margin-top: 28px; }
+.axon-dashboard .axon-nav-caption {
+  padding: 0 11px;
+  margin: 0 0 9px;
+  color: var(--text-soft);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+.axon-dashboard .axon-nav-list { display: flex; flex-direction: column; gap: 4px; }
+.axon-dashboard .axon-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 43px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.16s ease;
+}
+.axon-dashboard .axon-nav-item:hover {
+  color: var(--text-main);
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
+}
+.axon-dashboard .axon-nav-item.is-active {
+  color: var(--text-main);
+  background: var(--vercel-accent-subtle);
+  border-color: transparent;
+  border-left: 3px solid var(--vercel-accent);
+  padding-left: 8px;
+}
+.axon-dashboard .axon-nav-icon {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  flex: none;
+  color: var(--text-soft);
+}
+.axon-dashboard .axon-nav-item.is-active .axon-nav-icon { color: var(--text-main); }
+.axon-dashboard .axon-nav-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.axon-dashboard .axon-nav-active-dot {
+  width: 5px;
+  height: 5px;
+  margin-left: auto;
+  flex: none;
+  border-radius: 50%;
+  background: var(--text-main);
+  box-shadow: 0 0 9px var(--vercel-accent);
+}
+.axon-dashboard .axon-nav-item.is-collapsed {
+  justify-content: center;
+  padding: 0;
+}
+.axon-dashboard .axon-sidebar-bottom {
+  padding: 12px;
+  border-top: 1px solid var(--border);
+}
+.axon-dashboard .axon-support-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 11px;
+  margin-bottom: 8px;
+  border-radius: var(--radius-md);
+  color: var(--text-soft);
+  font-size: 11px;
+  text-decoration: none;
+}
+.axon-dashboard .axon-support-link:hover {
+  background: var(--bg-hover);
+  color: var(--text-main);
+}
+.axon-dashboard .axon-support-link span {
+  margin-left: auto;
+  color: var(--text-soft);
+}
+.axon-dashboard .axon-collapse-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 38px;
+  padding: 0 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-soft);
+  font-size: 11px;
+}
+.axon-dashboard .axon-collapse-button:hover {
+  border-color: var(--border-strong);
+  color: var(--text-main);
+}
+.axon-dashboard .axon-collapse-button.is-collapsed {
+  justify-content: center;
+  padding: 0;
+}
+.axon-dashboard .axon-sidebar-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 12px 3px 2px;
+  border-top: 1px solid var(--border);
+}
+.axon-dashboard .axon-profile-avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font-size: 12px;
+  font-weight: 600;
+}
+.axon-dashboard .axon-profile-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.axon-dashboard .axon-profile-copy strong {
+  overflow: hidden;
+  color: var(--text-main);
+  font-size: 10px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.axon-dashboard .axon-profile-copy small {
+  overflow: hidden;
+  margin-top: 3px;
+  color: var(--text-soft);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.axon-dashboard .axon-sidebar-profile.is-collapsed { justify-content: center; }
+
+/* AI Accounts section */
+.axon-dashboard .axon-ai-account-list { display: flex; flex-direction: column; gap: 12px; }
+.axon-dashboard .axon-ai-account {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: var(--bg-surface);
+}
+.axon-dashboard .axon-ai-account-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.axon-dashboard .axon-ai-account-header h3 {
+  color: var(--text-main);
+  font-size: 14px;
+  font-weight: 700;
+}
+.axon-dashboard .axon-ai-account-header p {
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-size: 10px;
+}
+.axon-dashboard .axon-ai-account-body { padding: 15px 18px 18px; }
+.axon-dashboard .axon-ai-account-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-surface);
+}
+
+/* Hub tools */
+.axon-dashboard .axon-hub-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: var(--text-main);
+}
+.axon-dashboard .axon-hub-tools .hub-tools-card {
+  min-width: 0;
+  padding: 19px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+.axon-dashboard .axon-hub-tools .hub-tools-kpi {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-raised);
+}
+.axon-dashboard .axon-hub-tools .hub-tools-kpi strong {
+  display: block;
+  color: var(--text-main);
+  font-size: 25px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+.axon-dashboard .axon-hub-tools .hub-tools-kpi span {
+  display: block;
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+/* Responsive */
 @media (max-width: 1050px) {
-  .axon-dashboard .axon-stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .axon-dashboard .axon-create-pool { grid-template-columns:1fr; }
+  .axon-dashboard .axon-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .axon-dashboard .axon-create-pool { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
-  .axon-dashboard main { padding:20px 16px 92px; }
-  .axon-dashboard .axon-page { gap:19px; }
-  .axon-dashboard .axon-page-heading h1 { font-size:28px; }
-  .axon-dashboard .axon-heading-mark { width:42px; height:42px; }
-  .axon-dashboard .axon-stat-grid { gap:8px; }
-  .axon-dashboard .axon-stat-card { padding:12px; gap:9px; border-radius:12px; }
-  .axon-dashboard .axon-stat-icon { width:32px; height:32px; }
-  .axon-dashboard .axon-stat-copy strong { font-size:19px; }
-  .axon-dashboard .axon-stat-copy small { font-size:9px; }
-  .axon-dashboard .axon-account-section { padding:12px; }
-  .axon-dashboard .axon-section-header { align-items:flex-start; }
-  .axon-dashboard .axon-project-grid { grid-template-columns:1fr; }
-  .axon-dashboard .axon-ai-account-header { align-items:flex-start; flex-direction:column; padding:14px; }
-  .axon-dashboard .axon-ai-account-status { justify-content:flex-start; }
-  .axon-dashboard .axon-ai-account-body { padding:13px 14px 15px; }
-  .axon-dashboard .axon-ai-account-footer { align-items:flex-start; flex-direction:column; padding:12px 14px; }
-  .axon-dashboard .axon-endpoint-row { align-items:flex-start; flex-direction:column; }
-  .axon-dashboard .axon-guide-steps { grid-template-columns:1fr; }
-  .axon-dashboard .axon-link-code-area { align-items:flex-start; flex-direction:column; }
-  .axon-dashboard .axon-client-help-grid { grid-template-columns:1fr; }
-  .axon-dashboard .axon-sidebar { display:none; }
-  .axon-dashboard .axon-topbar { min-height:58px; height:58px; padding-inline:14px; }
-  .axon-dashboard .axon-mobile-nav { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .axon-dashboard main { padding: 20px 16px 92px; }
+  .axon-dashboard .axon-page { gap: 19px; }
+  .axon-dashboard .axon-stat-grid { gap: 8px; }
+  .axon-dashboard .axon-project-grid { grid-template-columns: 1fr; }
+  .axon-dashboard .axon-sidebar { display: none; }
+  .axon-dashboard .axon-topbar { min-height: 58px; height: 58px; padding-inline: 14px; }
 }
 @media (max-width: 420px) {
-  .axon-dashboard .axon-stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .axon-dashboard .axon-stat-card { align-items:flex-start; flex-direction:column; }
-  .axon-dashboard .axon-ai-client-meta { gap:4px; }
-  .axon-dashboard .axon-project-card-footer { align-items:flex-start; flex-direction:column; }
-  .axon-dashboard .axon-project-create-form { align-items:stretch; flex-direction:column; }
-  .axon-dashboard .axon-project-create-form > * { width:100%; }
-}
-
-
-/* Activity timeline and plugin controls use the same surface/contrast rules as the rest of the workspace. */
-.axon-dashboard .activity-toolbar { display:flex; align-items:center; gap:10px; }
-.axon-dashboard .activity-search { display:flex; align-items:center; gap:10px; flex:1; min-width:0; height:42px; padding:0 13px; border:1px solid #303038; border-radius:11px; color:#85858f; background:#111114; }
-.axon-dashboard .activity-search input { width:100%; min-width:0; height:100%; padding:0; outline:0; border:0; color:#f4f4f5; background:transparent; font:inherit; font-size:12px; box-shadow:none; }
-.axon-dashboard .activity-search input:focus { outline:0; border:0; box-shadow:none; }
-.axon-dashboard .activity-search input::placeholder { color:#71717a; }
-.axon-dashboard .activity-toolbar select { width:auto; min-width:155px; height:42px; padding:0 12px; border:1px solid #303038; border-radius:11px; color:#d4d4d8; background:#111114; font:inherit; font-size:11px; }
-.axon-dashboard .activity-results-label { display:flex; align-items:center; justify-content:space-between; color:#85858f; font-size:10px; }
-.axon-dashboard .activity-results-label span:last-child { color:#71717a; }
-.axon-dashboard .activity-event-list { overflow:hidden; border:1px solid #29292f; border-radius:14px; background:#101012; }
-.axon-dashboard .activity-event-list li+li { border-top:1px solid #27272d; }
-.axon-dashboard .activity-event { display:flex; align-items:flex-start; gap:12px; width:100%; padding:15px; color:#e4e4e7; background:transparent; text-align:left; }
-.axon-dashboard .activity-event:hover { background:#17171b; }
-.axon-dashboard .activity-event-marker { display:flex; align-items:center; justify-content:center; width:31px; height:31px; flex:none; margin-top:1px; border:1px solid #33333a; border-radius:9px; color:#c4c4cc; background:#202025; }
-.axon-dashboard .activity-event-content { display:flex; flex:1; flex-direction:column; min-width:0; gap:5px; }
-.axon-dashboard .activity-event-heading { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-.axon-dashboard .activity-event-heading strong { color:#f4f4f5; font-size:12px; font-weight:700; text-transform:capitalize; }
-.axon-dashboard .activity-agent-tag { padding:3px 7px; border:1px solid #34343b; border-radius:999px; color:#c4c4cc; background:#1b1b20; font-size:9px; }
-.axon-dashboard .activity-event-description { overflow:hidden; color:#92929c; font-size:11px; line-height:1.5; text-overflow:ellipsis; }
-.axon-dashboard .activity-event-project { color:#71717a; font-size:9px; }
-.axon-dashboard .activity-event time { flex:none; color:#85858f; font-size:10px; white-space:nowrap; }
-.axon-dashboard .activity-detail { position:fixed; inset:0; z-index:70; display:flex; justify-content:flex-end; background:rgba(0,0,0,.74); backdrop-filter:blur(5px); }
-.axon-dashboard .activity-detail aside { display:flex; flex-direction:column; width:min(100%,480px); height:100%; overflow:hidden; border-left:1px solid #303038; color:#ededed; background:#101012; box-shadow:-20px 0 60px rgba(0,0,0,.35); }
-.axon-dashboard .activity-detail header { position:static; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px; border-bottom:1px solid #29292f; background:#101012; }
-.axon-dashboard .activity-detail header h2 { margin-top:5px; color:#f4f4f5; font-size:17px; font-weight:700; }
-.axon-dashboard .activity-detail-actions { display:flex; align-items:center; gap:7px; }
-.axon-dashboard .activity-close { display:flex; align-items:center; justify-content:center; width:32px; height:32px; border:1px solid #34343b; border-radius:9px; color:#a1a1aa; background:#1b1b20; }
-.axon-dashboard .activity-detail-body { display:flex; flex-direction:column; gap:11px; overflow-y:auto; padding:16px; }
-.axon-dashboard .activity-detail-body section,.axon-dashboard .activity-detail-grid>div { display:flex; flex-direction:column; gap:5px; padding:12px; border:1px solid #2b2b32; border-radius:10px; background:#17171b; }
-.axon-dashboard .activity-detail-body small,.axon-dashboard .activity-detail-grid small { color:#777782; font-size:9px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
-.axon-dashboard .activity-detail-body strong,.axon-dashboard .activity-detail-grid strong { color:#e4e4e7; font-size:11px; font-weight:600; overflow-wrap:anywhere; }
-.axon-dashboard .activity-detail-body p { color:#d4d4d8; font-size:11px; line-height:1.6; overflow-wrap:anywhere; }
-.axon-dashboard .activity-detail-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
-.axon-dashboard .activity-detail-body pre { max-height:280px; overflow:auto; padding:11px; border-radius:8px; color:#d4d4d8; background:#09090b; font-family:"IBM Plex Mono",monospace; font-size:10px; line-height:1.5; }
-.axon-dashboard .activity-project-filter { display:flex; align-items:center; gap:7px; overflow-x:auto; padding-bottom:2px; }
-.axon-dashboard .activity-project-filter>span { flex:none; margin-right:3px; color:#85858f; font-size:10px; font-weight:700; }
-.axon-dashboard .activity-project-filter a { flex:none; padding:6px 10px; border:1px solid #303038; border-radius:999px; color:#a1a1aa; background:#121215; font-size:10px; }
-.axon-dashboard .activity-project-filter a[aria-current="page"] { border-color:#dedee2; color:#111113; background:#dedee2; }
-.axon-dashboard .activity-latest { font-size:17px !important; }
-.axon-dashboard .plugin-connect-button { display:inline-flex; align-items:center; justify-content:center; min-width:76px; padding:7px 11px; border:1px solid #e4e4e7; border-radius:8px; color:#111113; background:#e4e4e7; font-size:10px; font-weight:700; }
-.axon-dashboard .plugin-connect-button:hover { color:#000; background:#fff; }
-.axon-dashboard .plugin-status-soon { display:inline-flex; align-items:center; min-height:29px; padding:6px 9px; border:1px solid #303038; border-radius:8px; color:#85858f; background:#17171b; font-size:9px; white-space:nowrap; }
-.axon-dashboard .plugin-connected-control { display:flex; flex-direction:column; align-items:flex-end; gap:3px; }
-.axon-dashboard .plugin-connected-button { display:inline-flex; align-items:center; gap:6px; min-height:30px; padding:6px 8px; border:1px solid rgba(52,211,153,.23); border-radius:8px; color:#6ee7b7; background:rgba(16,185,129,.08); font-size:9px; font-weight:700; white-space:nowrap; }
-.axon-dashboard .plugin-disconnect-icon { opacity:.55; }
-.axon-dashboard .plugin-connected-control small { color:#fca5a5; font-size:9px; }
-@media(max-width:640px) {
-  .axon-dashboard .activity-toolbar { align-items:stretch; flex-direction:column; }
-  .axon-dashboard .activity-toolbar select { width:100%; }
-  .axon-dashboard .activity-event { padding:12px; }
-  .axon-dashboard .activity-event time { font-size:9px; }
-  .axon-dashboard .activity-event-description { display:-webkit-box; white-space:normal; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
-}
-
-
-/* Route loading and transition layer — effects are confined to Axon's loading state. */
-.axon-loading-screen{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;min-height:100dvh;color:#f4f4f5;background:#09090b;font-family:"Manrope",Inter,ui-sans-serif,system-ui,sans-serif}
-.axon-loading-glow{position:absolute;top:42%;left:50%;width:min(72vw,620px);height:min(72vw,620px);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(161,161,170,.10),rgba(63,63,70,.045) 35%,transparent 70%);filter:blur(12px)}
-.axon-loading-center{position:relative;display:flex;flex-direction:column;align-items:center;width:min(90vw,360px);text-align:center}
-.axon-loading-mark{position:relative;display:grid;place-items:center;width:88px;height:88px;margin-bottom:21px}
-.axon-loading-logo{position:relative;z-index:2;width:38px;height:38px}
-.axon-loading-orbit{position:absolute;inset:4px;border:1px solid rgba(212,212,216,.14);border-radius:28px}
-.axon-loading-orbit-one{transform:rotate(28deg) scaleX(.68)}
-.axon-loading-orbit-two{inset:12px;border-color:rgba(161,161,170,.22);border-radius:50%}
-.axon-loading-orbit-one:after,.axon-loading-orbit-two:after{content:"";position:absolute;top:50%;left:-3px;width:6px;height:6px;border-radius:50%;background:#d4d4d8;box-shadow:0 0 14px rgba(228,228,231,.55)}
-.axon-loading-brand{color:#f4f4f5;font-size:12px;font-weight:800;letter-spacing:.28em}
-.axon-loading-caption{margin-top:7px;color:#85858f;font-size:12px}
-.axon-loading-track{position:relative;width:150px;height:2px;overflow:hidden;margin-top:23px;border-radius:99px;background:#27272d}
-.axon-loading-progress{position:absolute;inset:0;width:55%;border-radius:99px;background:linear-gradient(90deg,transparent,#d4d4d8,transparent)}
-.axon-loading-dots{display:flex;align-items:center;gap:5px;margin-top:14px}
-.axon-loading-dots span{width:4px;height:4px;border-radius:50%;background:#a1a1aa}
-.axon-loading-footnote{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));color:#52525b;font-size:8px;font-weight:700;letter-spacing:.2em}
-.axon-route-content{width:100%;min-width:0;will-change:opacity,transform}
-@media(prefers-reduced-motion:reduce){.axon-loading-screen *,.axon-route-content{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-
-.axon-route-stage{width:100%;min-height:100dvh;min-width:0;transform-origin:50% 20%}
-@media(prefers-reduced-motion:reduce){.axon-route-stage{animation:none!important;transition:none!important}}
-
-
-/* Refined workspace sidebar */
-.axon-dashboard .axon-sidebar{background:#0b0b0e;border-right:1px solid #25252b;box-shadow:12px 0 36px rgba(0,0,0,.12);transition:width .22s cubic-bezier(.22,1,.36,1)}
-.axon-dashboard .axon-sidebar-brand{height:76px;display:flex;align-items:center;gap:10px;padding:0 17px;border-bottom:1px solid #222228}
-.axon-dashboard .axon-brand-link{display:flex;align-items:center;gap:11px;min-width:0;text-decoration:none}
-.axon-dashboard .axon-brand-symbol{display:grid;place-items:center;width:38px;height:38px;flex:none;border:1px solid #303038;border-radius:12px;background:linear-gradient(145deg,#202027,#111114)}
-.axon-dashboard .axon-brand-copy{display:flex;flex-direction:column;line-height:1}
-.axon-dashboard .axon-brand-copy strong{font-size:18px;font-weight:750;letter-spacing:-.06em;color:#f4f4f5}
-.axon-dashboard .axon-brand-copy small{margin-top:6px;font-size:8px;font-weight:700;letter-spacing:.15em;color:#777782}
-.axon-dashboard .axon-brand-beta{margin-left:auto;padding:3px 6px;border:1px solid #303038;border-radius:5px;color:#85858f;font-size:8px;font-weight:700;letter-spacing:.1em}
-.axon-dashboard .axon-sidebar-scroll{flex:1;overflow-y:auto;padding:25px 12px}
-.axon-dashboard .axon-nav-group+.axon-nav-group{margin-top:28px}
-.axon-dashboard .axon-nav-caption{padding:0 11px;margin:0 0 9px;color:#666671;font-size:9px;font-weight:800;letter-spacing:.15em}
-.axon-dashboard .axon-nav-list{display:flex;flex-direction:column;gap:4px}
-.axon-dashboard .axon-nav-item{position:relative;display:flex;align-items:center;gap:12px;min-height:43px;padding:0 11px;border:1px solid transparent;border-radius:10px;color:#92929c;font-size:12px;font-weight:600;text-decoration:none;transition:all .16s ease}
-.axon-dashboard .axon-nav-item:hover{color:#eeeef0;background:#151519;border-color:#24242b}
-.axon-dashboard .axon-nav-item.is-active{color:#f8f8fa;background:linear-gradient(100deg,#202027,#17171c);border-color:#34343d;box-shadow:inset 2px 0 #d4d4d8}
-.axon-dashboard .axon-nav-icon{display:grid;place-items:center;width:22px;flex:none;color:#777782}
-.axon-dashboard .axon-nav-item.is-active .axon-nav-icon{color:#ededf0}
-.axon-dashboard .axon-nav-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.axon-dashboard .axon-nav-active-dot{width:5px;height:5px;margin-left:auto;flex:none;border-radius:50%;background:#e4e4e7;box-shadow:0 0 9px #a1a1aa}
-.axon-dashboard .axon-nav-item.is-collapsed{justify-content:center;padding:0}
-.axon-dashboard .axon-sidebar-bottom{padding:12px;border-top:1px solid #24242a}
-.axon-dashboard .axon-support-link{display:flex;align-items:center;gap:10px;padding:10px 11px;margin-bottom:8px;border-radius:9px;color:#9999a2;font-size:11px;text-decoration:none}
-.axon-dashboard .axon-support-link:hover{background:#17171b;color:#f4f4f5}
-.axon-dashboard .axon-support-link span{margin-left:auto;color:#666671}
-.axon-dashboard .axon-collapse-button{display:flex;align-items:center;gap:10px;width:100%;height:38px;padding:0 11px;border:1px solid #28282f;border-radius:9px;background:#121216;color:#92929c;font-size:11px}
-.axon-dashboard .axon-collapse-button:hover{border-color:#44444d;color:#f4f4f5}
-.axon-dashboard .axon-collapse-button.is-collapsed{justify-content:center;padding:0}
-.axon-dashboard .axon-sidebar-profile{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 3px 2px;border-top:1px solid #24242a}
-.axon-dashboard .axon-profile-avatar{display:grid;place-items:center;width:32px;height:32px;flex:none;border:1px solid #393941;border-radius:10px;background:#202027;color:#f4f4f5;font-size:10px;font-weight:700}
-.axon-dashboard .axon-profile-copy{display:flex;flex-direction:column;min-width:0}
-.axon-dashboard .axon-profile-copy strong{overflow:hidden;color:#e4e4e7;font-size:10px;font-weight:650;text-overflow:ellipsis;white-space:nowrap}
-.axon-dashboard .axon-profile-copy small{overflow:hidden;margin-top:3px;color:#777782;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
-.axon-dashboard .axon-sidebar-profile.is-collapsed{justify-content:center}
-.axon-dashboard .axon-loading-caption,.axon-dashboard .axon-loading-track,.axon-dashboard .axon-loading-footnote{display:none!important}
-.axon-loading-screen .axon-loading-center{gap:0}
-.axon-loading-screen .axon-loading-brand{margin:0;color:#f4f4f5;font-size:13px;font-weight:800;letter-spacing:.32em;text-indent:.32em}
-.axon-loading-screen .axon-loading-dots{display:flex;align-items:center;gap:7px;margin-top:17px}
-.axon-loading-screen .axon-loading-dots span{width:5px;height:5px;border-radius:50%;background:#c4c4cc;box-shadow:0 0 12px rgba(220,220,230,.24)}
-.axon-loading-screen .axon-loading-mark{margin-bottom:12px}
-.axon-loading-screen .axon-loading-mark:after{content:"";position:absolute;inset:-7px;border:1px solid rgba(212,212,216,.09);border-radius:50%}
-.axon-dashboard .axon-hub-tools{display:flex;flex-direction:column;gap:20px;color:#f4f4f5}
-.axon-dashboard .axon-hub-tools .hub-tools-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding-bottom:18px;border-bottom:1px solid #29292f}
-.axon-dashboard .axon-hub-tools .hub-tools-heading h1{margin:6px 0;color:#f4f4f5;font-size:clamp(25px,3vw,34px);font-weight:750;letter-spacing:-.05em}
-.axon-dashboard .axon-hub-tools .hub-tools-heading p{color:#9696a0;font-size:12px;line-height:1.6}
-.axon-dashboard .axon-hub-tools .hub-tools-eyebrow{color:#85858f;font-size:9px;font-weight:800;letter-spacing:.16em}
-.axon-dashboard .axon-hub-tools .hub-tools-card{min-width:0;padding:19px;border:1px solid #2a2a31;border-radius:15px;background:linear-gradient(145deg,#151519,#101013)}
-.axon-dashboard .axon-hub-tools .hub-tools-card h3{color:#f4f4f5;font-size:14px;font-weight:700}
-.axon-dashboard .axon-hub-tools .hub-tools-card p{color:#9999a3}
-.axon-dashboard .axon-hub-tools .hub-tools-kpi{padding:16px;border:1px solid #2a2a31;border-radius:13px;background:#131317}
-.axon-dashboard .axon-hub-tools .hub-tools-kpi strong{display:block;color:#f4f4f5;font-size:25px;font-weight:750;letter-spacing:-.04em}
-.axon-dashboard .axon-hub-tools .hub-tools-kpi span{display:block;color:#85858f;font-size:10px}
-.axon-dashboard .axon-hub-tools table{color:#d4d4d8}
-.axon-dashboard .axon-hub-tools th{color:#85858f}
-.axon-dashboard .axon-hub-tools td{color:#d4d4d8}
-.axon-dashboard .axon-hub-tools tr{border-color:#29292f}
-.axon-dashboard .axon-hub-tools .hub-tools-muted{color:#85858f}
-@media(max-width:767px){.axon-dashboard .axon-sidebar{display:none}.axon-dashboard main{padding-inline:16px}.axon-loading-screen .axon-loading-mark{width:78px;height:78px}}
-
-
-
-
-/* AXON workspace refresh: restrained charcoal + slate, readable typography, no neon or glow. */
-.axon-dashboard {
-  color-scheme: dark;background:#090c10;color:#f4f6f8;
-  font-family:"Manrope",var(--font-geist-sans),ui-sans-serif,system-ui,sans-serif;
-  font-size:15px;font-weight:500;letter-spacing:-.012em;
-}
-.axon-dashboard :where(h1,h2,h3,h4,button,input,select,textarea,a,p,span,small,label,td,th) {
-  font-family:"Manrope",var(--font-geist-sans),ui-sans-serif,system-ui,sans-serif;
-}
-.axon-dashboard :where(h1,h2,h3,h4) {color:#fff;font-weight:850}
-.axon-dashboard main {color:#edf1f5;font-size:15px}
-.axon-dashboard main :where(p,li,label,td,th) {line-height:1.6}
-.axon-dashboard main [class~="text-xs"] {font-size:14px!important;line-height:1.5}
-.axon-dashboard main [class~="text-sm"] {font-size:14.5px!important;line-height:1.5}
-.axon-dashboard main [class~="text-[11px]"] {font-size:13px!important;line-height:1.45}
-.axon-dashboard main [class~="text-[10px]"] {font-size:12.5px!important;line-height:1.4}
-.axon-dashboard main [class~="text-[9px]"] {font-size:12px!important;line-height:1.35}
-.axon-dashboard main [class~="text-[8px]"] {font-size:11.5px!important;line-height:1.3}
-.axon-dashboard main [class~="text-zinc-500"],
-.axon-dashboard main [class~="text-zinc-600"],
-.axon-dashboard main [class~="text-zinc-400"],
-.axon-dashboard main [class~="text-[#6f6e68]"],
-.axon-dashboard main [class~="text-[#9a988f]"],
-.axon-dashboard main [class~="text-[#85858f]"],
-.axon-dashboard main [class~="text-[#92929c]"] {color:#c2cbd6!important}
-.axon-dashboard main [class~="text-[#141414]"] {color:#f2f5f8!important}
-.axon-dashboard main input,.axon-dashboard main textarea,.axon-dashboard main select {font-size:14px;color:#f2f5f8}
-.axon-dashboard main input::placeholder,.axon-dashboard main textarea::placeholder {color:#8995a3;opacity:1}
-.axon-dashboard main button {font-size:13px;font-weight:750}
-.axon-dashboard main h1 {font-size:clamp(28px,3vw,38px);font-weight:900;letter-spacing:-.055em}
-.axon-dashboard main h2 {font-size:22px;font-weight:850}
-.axon-dashboard main h3 {font-size:17px;font-weight:850}
-
-/* Navigation is deliberately simple: no lime gradients, no tiny hint text. */
-.axon-dashboard .axon-sidebar {
-  background:#0e1218;border-right:1px solid #28313c;box-shadow:8px 0 24px rgba(0,0,0,.18);
-  transition:width .2s cubic-bezier(.22,1,.36,1);
-}
-.axon-dashboard .axon-sidebar-brand {height:78px;display:flex;align-items:center;gap:12px;padding:0 17px;border-bottom:1px solid #242c36}
-.axon-dashboard .axon-brand-link {display:flex;align-items:center;gap:11px;min-width:0;text-decoration:none}
-.axon-dashboard .axon-brand-symbol {width:40px;height:40px;display:grid;place-items:center;flex:none;border:1px solid #394553;border-radius:11px;background:#1b232d}
-.axon-dashboard .axon-brand-copy {display:flex;flex-direction:column;line-height:1}
-.axon-dashboard .axon-brand-copy strong {color:#fff;font-size:21px;font-weight:900;letter-spacing:-.055em}
-.axon-dashboard .axon-brand-copy small {margin-top:5px;color:#a6b1bf;font-size:10px;font-weight:800;letter-spacing:.14em}
-.axon-dashboard .axon-brand-beta {margin-left:auto;padding:4px 6px;border:1px solid #3a4654;border-radius:5px;color:#c3cbd5;font-size:9px;font-weight:800;letter-spacing:.08em}
-.axon-dashboard .axon-sidebar-scroll {flex:1;overflow-y:auto;padding:24px 12px 20px}
-.axon-dashboard .axon-nav-group+.axon-nav-group {margin-top:27px}
-.axon-dashboard .axon-nav-caption {padding:0 11px;margin:0 0 10px;color:#9ba8b8;font-size:11px;font-weight:850;letter-spacing:.13em}
-.axon-dashboard .axon-nav-list {display:flex;flex-direction:column;gap:5px}
-.axon-dashboard .axon-nav-item {
-  position:relative;display:flex;align-items:center;gap:12px;min-height:48px;padding:0 11px;
-  border:1px solid transparent;border-radius:10px;color:#c2cbd6;font-size:14px;font-weight:700;
-  text-decoration:none;transition:background .14s ease,border-color .14s ease,color .14s ease;
-}
-.axon-dashboard .axon-nav-item:hover {color:#fff;background:#1a222c;border-color:#303b49}
-.axon-dashboard .axon-nav-item.is-active {color:#fff;background:#222d39;border-color:#3b495a;box-shadow:inset 3px 0 #e8edf3}
-.axon-dashboard .axon-nav-icon {display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:8px;color:#aeb9c7;background:#171e27}
-.axon-dashboard .axon-nav-item.is-active .axon-nav-icon {color:#fff;background:#354354}
-.axon-dashboard .axon-nav-label {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:800}
-.axon-dashboard .axon-nav-active-dot {width:6px;height:6px;margin-left:auto;flex:none;border-radius:50%;background:#f1f4f7}
-.axon-dashboard .axon-nav-item.is-collapsed {justify-content:center;padding:0}
-.axon-dashboard .axon-sidebar-bottom {padding:12px;border-top:1px solid #28313c}
-.axon-dashboard .axon-support-link {
-  display:flex;align-items:center;gap:10px;padding:11px 12px;margin-bottom:9px;
-  border:1px solid #2d3743;border-radius:10px;color:#d1d8e1;background:#151c25;
-  font-size:13px;font-weight:750;text-decoration:none;
-}
-.axon-dashboard .axon-support-link:hover {color:#fff;background:#202a36;border-color:#465365}
-.axon-dashboard .axon-support-link span {margin-left:auto;color:#aab6c5}
-.axon-dashboard .axon-collapse-button {
-  display:flex;align-items:center;gap:10px;width:100%;height:41px;padding:0 11px;
-  border:1px solid #303b49;border-radius:10px;background:#151c25;color:#d1d8e1;font-size:12px;font-weight:750;
-}
-.axon-dashboard .axon-collapse-button:hover {color:#fff;background:#202a36;border-color:#465365}
-.axon-dashboard .axon-collapse-button.is-collapsed {justify-content:center;padding:0}
-.axon-dashboard .axon-sidebar-profile {display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 2px 2px;border-top:1px solid #28313c}
-.axon-dashboard .axon-profile-avatar {display:grid;place-items:center;width:36px;height:36px;flex:none;border:1px solid #455365;border-radius:10px;background:#273342;color:#fff;font-size:12px;font-weight:850}
-.axon-dashboard .axon-profile-copy {display:flex;flex-direction:column;min-width:0}
-.axon-dashboard .axon-profile-copy strong {overflow:hidden;color:#fff;font-size:12px;font-weight:850;text-overflow:ellipsis;white-space:nowrap}
-.axon-dashboard .axon-profile-copy small {overflow:hidden;margin-top:4px;color:#b5c0cd;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
-.axon-dashboard .axon-sidebar-profile.is-collapsed {justify-content:center}
-.axon-dashboard .axon-mobile-nav {border-color:#29323d;background:rgba(12,16,22,.98)}
-.axon-dashboard .axon-mobile-nav a {color:#c5ced9;font-size:11px;font-weight:800}
-.axon-dashboard .axon-mobile-nav a[aria-current="page"] {color:#fff;background:#222d39}
-
-/* Hub Tools: slate panels, brighter labels and readable tables. */
-.axon-dashboard .axon-hub-tools {display:flex;flex-direction:column;gap:22px;color:#f4f6f8}
-.axon-dashboard .axon-hub-tools .hub-tools-heading {align-items:flex-start;padding:5px 0 20px;border-color:#303a46}
-.axon-dashboard .axon-hub-tools .hub-tools-heading h1 {margin:6px 0;color:#fff;font-size:clamp(28px,3vw,38px);font-weight:900;letter-spacing:-.055em}
-.axon-dashboard .axon-hub-tools .hub-tools-heading p {color:#c1cbd7;font-size:15px;line-height:1.6}
-.axon-dashboard .axon-hub-tools .hub-tools-eyebrow {color:#d8e0e9;font-size:12px;font-weight:850;letter-spacing:.12em}
-.axon-dashboard .axon-hub-tools .hub-tools-card,.axon-dashboard .axon-hub-tools.hub-tools-card {
-  min-width:0;padding:20px;border:1px solid #303b47;border-radius:15px;background:#141a22;box-shadow:0 8px 24px rgba(0,0,0,.14)
-}
-.axon-dashboard .axon-hub-tools .hub-tools-card-inset {padding:15px;border-radius:11px;background:#10161e;border-color:#303b47;box-shadow:none}
-.axon-dashboard .axon-hub-tools .hub-tools-card h3,.axon-dashboard .axon-hub-tools.hub-tools-card h3 {color:#fff!important;font-size:17px;font-weight:850}
-.axon-dashboard .axon-hub-tools .hub-tools-card p,.axon-dashboard .axon-hub-tools.hub-tools-card p {color:#d0d8e2!important}
-.axon-dashboard .axon-hub-tools .hub-tools-kpi {padding:18px;border:1px solid #303b47;border-radius:13px;background:#171f29}
-.axon-dashboard .axon-hub-tools .hub-tools-kpi p {color:#bec9d6!important;font-size:13px!important;font-weight:750}
-.axon-dashboard .axon-hub-tools .hub-tools-value {color:#fff;font-size:29px;font-weight:900;letter-spacing:-.04em}
-.axon-dashboard .axon-hub-tools table {color:#edf1f5;font-size:14px}
-.axon-dashboard .axon-hub-tools th {color:#c5cfdb!important;border-color:#34404d!important;font-size:13px!important;font-weight:800}
-.axon-dashboard .axon-hub-tools td {color:#e2e8f0!important;border-color:#2c3743!important;font-size:14px!important}
-.axon-dashboard .axon-hub-tools tr {border-color:#2c3743!important}
-.axon-dashboard .axon-hub-tools .hub-tools-card .text-\[\#141414\] {color:#f2f5f8!important}
-.axon-dashboard .axon-hub-tools .hub-tools-card .text-\[\#6f6e68\],.axon-dashboard .axon-hub-tools .hub-tools-card .text-\[\#9a988f\] {color:#c2cbd6!important}
-.axon-dashboard .axon-hub-tools .hub-tools-card .bg-\[\#e8f0fc\] {background:#253348!important}
-.axon-dashboard .axon-hub-tools .hub-tools-card .text-\[\#2f6fe0\] {color:#c4d8f5!important}
-.axon-dashboard .axon-hub-tools .hub-tools-card .border-\[\#e7e4dc\] {border-color:#34404d!important}
-.axon-dashboard .axon-hub-tools .hub-tools-card .bg-\[\#f6f5f2\] {background:#1a222c!important}
-.axon-dashboard .axon-hub-tools .hub-tools-card .text-\[\#b07a3a\] {color:#efd3a6!important}
-
-/* Project pool actions stay visible and usable on touch screens. */
-.axon-dashboard .axon-project-card-actions {display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
-.axon-dashboard .axon-archive-button,.axon-dashboard .axon-restore-button,.axon-dashboard .axon-delete-button {
-  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 13px;
-  border:1px solid #526174;border-radius:9px;background:#202a36;color:#f5f7fa;font-size:13px;font-weight:850;
-  transition:background .14s ease,border-color .14s ease
-}
-.axon-dashboard .axon-archive-button:hover,.axon-dashboard .axon-restore-button:hover {background:#2b3949;border-color:#8292a6}
-.axon-dashboard .axon-archive-button:disabled {opacity:.48;cursor:not-allowed}
-.axon-dashboard .axon-restore-button {background:#202a36;color:#f2f5f8}
-.axon-dashboard .axon-delete-button {background:#2b1b20;border-color:#74414c;color:#ffe6e9}
-.axon-dashboard .axon-delete-button:hover {background:#3b2229;border-color:#a65d6a}
-.axon-dashboard .axon-action-note {color:#c3ccd7;font-size:12px;line-height:1.45}
-.axon-dashboard .axon-archived-section {margin-top:28px;padding:21px;border:1px solid #303b47;border-radius:16px;background:#121922}
-.axon-dashboard .axon-archived-section>header {display:flex;align-items:flex-start;justify-content:space-between;gap:15px;padding:0 0 17px;border:0;border-bottom:1px solid #303b47;background:transparent}
-.axon-dashboard .axon-archived-section h2 {margin:5px 0;color:#fff;font-size:23px;font-weight:900;letter-spacing:-.04em}
-.axon-dashboard .axon-archived-section header p:not(.axon-eyebrow) {color:#c2ccd8;font-size:14px}
-.axon-dashboard .axon-archived-count {flex:none;padding:6px 10px;border:1px solid #435164;border-radius:99px;background:#1b2634;color:#eef3f8;font-size:12px;font-weight:850}
-.axon-dashboard .axon-archived-list {display:flex;flex-direction:column;gap:9px;margin-top:15px}
-.axon-dashboard .axon-archived-item {display:flex;align-items:center;gap:12px;min-width:0;padding:13px;border:1px solid #303b47;border-radius:12px;background:#17202b}
-.axon-dashboard .axon-archived-icon {display:grid;place-items:center;width:38px;height:38px;flex:none;border:1px solid #455365;border-radius:10px;background:#263343;color:#f3f6fa}
-.axon-dashboard .axon-archived-copy {display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
-.axon-dashboard .axon-archived-copy strong {overflow:hidden;color:#fff;font-size:14px;font-weight:850;text-overflow:ellipsis;white-space:nowrap}
-.axon-dashboard .axon-archived-copy small {overflow:hidden;color:#c3ccd7;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
-.axon-dashboard .axon-archived-actions {display:flex;align-items:center;gap:8px}
-.axon-dashboard .axon-archived-empty {padding:18px 4px;color:#f1f4f8}
-.axon-dashboard .axon-archived-empty p {color:#fff;font-size:15px;font-weight:800}
-.axon-dashboard .axon-archived-empty small {display:block;margin-top:5px;color:#c2ccd8;font-size:13px}
-.axon-dashboard .axon-topbar {background:rgba(9,12,16,.97);border-color:#29323d}
-.axon-dashboard main {max-width:1600px}
-@media(max-width:767px) {
-  .axon-dashboard .axon-sidebar {display:none}
-  .axon-dashboard main {padding-inline:16px}
-  .axon-dashboard .axon-archived-section>header {flex-direction:column}
-  .axon-dashboard .axon-archived-item {align-items:flex-start;flex-wrap:wrap}
-  .axon-dashboard .axon-archived-actions {width:100%;justify-content:flex-end;flex-wrap:wrap}
-  .axon-dashboard .axon-project-card-actions {justify-content:flex-end}
-}
-
-/* Keep an opaque dark canvas behind every animated workspace route. */
-.axon-route-shell,.axon-route-stage {
-  min-height:100dvh;width:100%;background:#090c10;color:#f4f6f8;color-scheme:dark;isolation:isolate;
-}
-.axon-route-stage {transform-origin:50% 20%}
-@media(prefers-reduced-motion:reduce) {.axon-route-stage {animation:none!important;transition:none!important}}
-
-
-/* Final visual correction: one consistent charcoal system across navigation and project panels. */
-html,body {min-height:100%;background:#090c10!important;color:#f4f6f8}
-html {color-scheme:dark;background-color:#090c10}
-body {background-color:#090c10!important}
-.axon-route-shell,.axon-route-stage,.axon-dashboard {
-  background-color:#090c10!important;
-  background-image:none!important;
-  color:#f4f6f8;
-}
-.axon-route-shell {position:relative;min-height:100dvh;overflow:clip}
-.axon-route-stage {min-height:100dvh;backface-visibility:hidden;will-change:opacity,transform}
-.axon-dashboard .axon-sidebar {
-  background:#090c10!important;
-  border-right:1px solid #252d37!important;
-  box-shadow:none!important;
-}
-.axon-dashboard .axon-sidebar-brand {height:72px;border-bottom-color:#252d37}
-.axon-dashboard .axon-brand-symbol {
-  width:34px;height:34px;border-radius:9px;
-  border:1px solid #303a46;background:#171e27;
-}
-.axon-dashboard .axon-brand-copy {display:block}
-.axon-dashboard .axon-brand-copy strong {
-  color:#fff;font-size:22px;font-weight:900;letter-spacing:-.065em;
-}
-.axon-dashboard .axon-sidebar-scroll {padding:21px 11px 18px}
-.axon-dashboard .axon-nav-group+.axon-nav-group {margin-top:23px}
-.axon-dashboard .axon-nav-caption {font-size:10px;color:#9ba7b5;margin-bottom:8px}
-.axon-dashboard .axon-nav-item {
-  min-height:44px;gap:10px;padding:0 10px;border-radius:9px;
-  color:#c3ccd7;font-size:13px;font-weight:700;
-}
-.axon-dashboard .axon-nav-item:hover {background:#151b23;border-color:#2b3541}
-.axon-dashboard .axon-nav-item.is-active {
-  background:#1a222c;border-color:#354252;
-  box-shadow:inset 2px 0 #e5eaf0;color:#fff;
-}
-.axon-dashboard .axon-nav-icon {width:25px;height:25px;background:transparent;color:#b7c1ce}
-.axon-dashboard .axon-nav-item.is-active .axon-nav-icon {background:transparent;color:#fff}
-.axon-dashboard .axon-sidebar-bottom {border-top-color:#252d37}
-.axon-dashboard .axon-support-link,.axon-dashboard .axon-collapse-button {
-  background:#11171f;border-color:#2a3440;color:#d3dbe5;
-}
-.axon-dashboard .axon-sidebar-profile {border-top-color:#252d37}
-.axon-dashboard .axon-profile-avatar {background:#1b2531;border-color:#3a4858}
-.axon-dashboard .axon-profile-copy strong {font-size:12px;color:#f5f7fa}
-.axon-dashboard .axon-profile-copy small {font-size:11px;color:#b8c3d0}
-
-/* Archive panel deliberately matches the surrounding project cards; actions are compact utility controls. */
-.axon-dashboard .axon-archived-section {
-  margin-top:22px;padding:18px;border:1px solid #2b3541;border-radius:14px;
-  background:#141a22!important;box-shadow:none;
-}
-.axon-dashboard .axon-archived-section>header {border-bottom-color:#2b3541;padding-bottom:13px}
-.axon-dashboard .axon-archived-section h2 {font-size:20px;letter-spacing:-.035em}
-.axon-dashboard .axon-archived-section header p:not(.axon-eyebrow) {font-size:13px;color:#c7d0db}
-.axon-dashboard .axon-archived-count {background:#1a222c;border-color:#3a4654;color:#e4eaf1;font-size:11px;padding:4px 8px}
-.axon-dashboard .axon-archived-item {
-  background:#171f29!important;border-color:#2d3946;border-radius:10px;padding:10px 12px;
-}
-.axon-dashboard .axon-archived-icon {width:32px;height:32px;background:#202b38;border-color:#3a4654}
-.axon-dashboard .axon-archived-copy strong {font-size:13px}
-.axon-dashboard .axon-archived-copy small {font-size:11px;color:#c0cad6}
-.axon-dashboard .axon-archive-button,.axon-dashboard .axon-restore-button,.axon-dashboard .axon-delete-button {
-  min-height:28px!important;height:28px;padding:0 9px!important;gap:5px!important;
-  border-radius:7px!important;font-size:11px!important;font-weight:750!important;
-  box-shadow:none!important;
-}
-.axon-dashboard .axon-archive-button svg,.axon-dashboard .axon-restore-button svg,.axon-dashboard .axon-delete-button svg {
-  width:12px;height:12px;
-}
-.axon-dashboard .axon-archive-button,.axon-dashboard .axon-restore-button {
-  background:#18212b!important;border-color:#354252!important;color:#e1e8f0!important;
-}
-.axon-dashboard .axon-archive-button:hover,.axon-dashboard .axon-restore-button:hover {
-  background:#202b38!important;border-color:#526174!important;
-}
-.axon-dashboard .axon-delete-button {
-  background:#24191d!important;border-color:#56333b!important;color:#f3dadd!important;
-}
-.axon-dashboard .axon-delete-button:hover {background:#302025!important;border-color:#75434e!important}
-.axon-dashboard .axon-archived-actions {gap:6px}
-.axon-dashboard .axon-action-note {font-size:11px;color:#c2ccd8}
-@media(max-width:767px) {
-  .axon-dashboard .axon-sidebar {display:none}
-  .axon-dashboard .axon-archived-section {padding:14px}
-  .axon-dashboard .axon-archived-item {gap:9px}
-  .axon-dashboard .axon-archived-actions {width:auto;margin-left:auto}
+  .axon-dashboard .axon-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .axon-dashboard .axon-stat-card { align-items: flex-start; flex-direction: column; }
+  .axon-dashboard .axon-project-card-footer { align-items: flex-start; flex-direction: column; }
 }
