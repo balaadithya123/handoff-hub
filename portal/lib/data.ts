@@ -80,6 +80,23 @@ export async function getConnections(token: string) {
   return connectionStatus(token).catch(() => []);
 }
 
+export async function getClaims(token: string): Promise<{ claims: unknown[] }> {
+  const overview = await getHubOverview(token).catch(() => null);
+  const claims = (overview?.hubs ?? []).flatMap(h => Object.values(h.claims ?? {}));
+  return { claims };
+}
+
+export async function getApprovals(token: string): Promise<{ approvals: unknown[] }> {
+  const overview = await getHubOverview(token).catch(() => null);
+  const approvals = (overview?.hubs ?? []).flatMap(h => (Array.isArray(h.approvals) ? h.approvals : []));
+  return { approvals };
+}
+
+export async function getIntegrations(token: string): Promise<{ integrations: unknown[] }> {
+  const integrations = await getConnections(token);
+  return { integrations };
+}
+
 // ---- Small shared helpers ----
 export const asText = (v: unknown): string => (typeof v === "string" ? v : v == null ? "" : JSON.stringify(v));
 export const asRecord = (v: unknown): Record<string, unknown> => (v && typeof v === "object" ? (v as Record<string, unknown>) : {});

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bot, FolderKanban, Activity, ArrowRight, Clock3, ChevronRight, Plus, Compass } from "lucide-react";
+import { Bot, FolderKanban, Activity, ArrowRight, Clock3, ChevronRight, Plus, Compass, Plug } from "lucide-react";
 import { getAiApps, getProjects, getHubOverview } from "../../lib/data";
 import { ago } from "../../lib/format";
 import ActivityLog from "./ActivityLog";
@@ -41,7 +41,7 @@ export default async function Overview({ token, connected, name }: { token: stri
               <p className="text-xs text-soft">{label}</p>
             </div>
             <ChevronRight className="h-4 w-4 text-soft"/>
-          </Link>)}
+          </Link>))}
       </section>
 
       <section className="my-8 page-heading">
