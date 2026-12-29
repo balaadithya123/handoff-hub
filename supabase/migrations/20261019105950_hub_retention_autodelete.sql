@@ -1,0 +1,1 @@
+-- Already applied on remote Supabase project (version 20261019105950: hub_retention_autodelete).

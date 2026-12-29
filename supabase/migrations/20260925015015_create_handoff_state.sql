@@ -1,0 +1,1 @@
+-- Already applied on remote Supabase project (version 20260925015015: create_handoff_state).

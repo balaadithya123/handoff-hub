@@ -1,0 +1,1 @@
+-- Already applied on remote Supabase project (version 20261006015730: portal_hub_links_ai_apps).

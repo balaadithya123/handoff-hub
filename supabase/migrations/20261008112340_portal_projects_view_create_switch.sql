@@ -1,0 +1,1 @@
+-- Already applied on remote Supabase project (version 20261008112340: portal_projects_view_create_switch).

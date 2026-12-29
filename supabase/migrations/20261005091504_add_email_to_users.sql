@@ -1,0 +1,1 @@
+-- Already applied on remote Supabase project (version 20261005091504: add_email_to_users).

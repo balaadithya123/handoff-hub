@@ -1,0 +1,1 @@
+-- Already applied on remote Supabase project (version 20261007062310: hub_client_gate).

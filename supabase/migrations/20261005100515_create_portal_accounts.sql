@@ -1,0 +1,1 @@
+-- Already applied on remote Supabase project (version 20261005100515: create_portal_accounts).

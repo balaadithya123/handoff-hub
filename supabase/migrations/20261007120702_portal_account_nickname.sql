@@ -1,0 +1,1 @@
+-- Already applied on remote Supabase project (version 20261007120702: portal_account_nickname).

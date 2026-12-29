@@ -1,0 +1,1 @@
+-- Already applied on remote Supabase project (version 20261007012317: portal_multi_ai_accounts).

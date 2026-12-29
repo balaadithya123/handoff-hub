@@ -1,0 +1,1 @@
+-- Already applied on remote Supabase project (version 20261104010314: permanently_delete_archived_project_pool).

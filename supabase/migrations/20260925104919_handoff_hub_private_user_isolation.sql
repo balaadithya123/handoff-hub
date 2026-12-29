@@ -1,0 +1,1 @@
+-- Already applied on remote Supabase project (version 20260925104919: handoff_hub_private_user_isolation).

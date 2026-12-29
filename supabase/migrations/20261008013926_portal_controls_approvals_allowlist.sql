@@ -1,0 +1,1 @@
+-- Already applied on remote Supabase project (version 20261008013926: portal_controls_approvals_allowlist).

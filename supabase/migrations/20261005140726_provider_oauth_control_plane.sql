@@ -1,0 +1,1 @@
+-- Already applied on remote Supabase project (version 20261005140726: provider_oauth_control_plane).

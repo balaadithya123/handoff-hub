@@ -1,0 +1,1 @@
+-- Already applied on remote Supabase project (version 20261103163039: project_pool_archive_restore).

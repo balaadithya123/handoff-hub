@@ -1,0 +1,1 @@
+-- Already applied on remote Supabase project (version 20261008111805: portal_hub_events_ops_project_only).

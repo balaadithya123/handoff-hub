@@ -1,0 +1,1 @@
+-- Already applied on remote Supabase project (version 20260926101821: enforce_handoff_state_user_isolation).

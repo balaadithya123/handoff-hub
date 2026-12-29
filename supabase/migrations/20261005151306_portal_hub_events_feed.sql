@@ -1,0 +1,1 @@
+-- Already applied on remote Supabase project (version 20261005151306: portal_hub_events_feed).

@@ -1,0 +1,1 @@
+-- Already applied on remote Supabase project (version 20261005101929: portal_auth_rpc_sessions).

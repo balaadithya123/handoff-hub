@@ -1,0 +1,1 @@
+-- Already applied on remote Supabase project (version 20261008025714: portal_per_ai_client_controls).

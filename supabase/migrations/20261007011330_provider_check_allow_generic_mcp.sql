@@ -1,0 +1,1 @@
+-- Already applied on remote Supabase project (version 20261007011330: provider_check_allow_generic_mcp).

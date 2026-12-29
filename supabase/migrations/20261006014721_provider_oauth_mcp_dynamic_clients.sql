@@ -1,0 +1,1 @@
+-- Already applied on remote Supabase project (version 20261006014721: provider_oauth_mcp_dynamic_clients).

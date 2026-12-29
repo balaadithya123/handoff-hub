@@ -1,0 +1,1 @@
+-- Already applied on remote Supabase project (version 20260928030331: add_canva_oauth_connections).

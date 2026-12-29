@@ -1,0 +1,1 @@
+-- Already applied on remote Supabase project (version 20261008012216: portal_hub_tools_grants).

@@ -1,0 +1,1 @@
+-- Already applied on remote Supabase project (version 20261008105902: ops_project_pointer_for_portal_rpcs).

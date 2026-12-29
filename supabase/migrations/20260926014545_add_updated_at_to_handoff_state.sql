@@ -1,0 +1,1 @@
+-- Already applied on remote Supabase project (version 20260926014545: add_updated_at_to_handoff_state).

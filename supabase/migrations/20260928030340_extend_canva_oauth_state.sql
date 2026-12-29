@@ -1,0 +1,1 @@
+-- Already applied on remote Supabase project (version 20260928030340: extend_canva_oauth_state).

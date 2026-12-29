@@ -1,0 +1,1 @@
+-- Already applied on remote Supabase project (version 20260928013319: oauth_tables).
