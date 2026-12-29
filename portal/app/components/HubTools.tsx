@@ -14,19 +14,18 @@ function Kpi({ label, value, hint }: { label: string; value: React.ReactNode; hi
 }
 
 export default async function HubTools({ token }: { token: string }) {
-  const projectsData = await getProjects(token).catch(() => ({ hubs: [] }));
-  const hubs = (projectsData.hubs ?? []).map((h: any) => ({
+  const hubData = await getHubOverview(token).catch(() => null);
+  const hubs = (hubData?.hubs ?? []).map((h) => ({
     hub_user_id: h.hub_user_id,
     allowlist: h.allowlist ?? { vercel: [], github: [] },
-    status: h.status ?? "active",
+    status: "active",
   }));
 
   // Compute workload
-  const tasksData = await getHubOverview(token).catch(() => ({}));
-  const allTasks = tasksData.tasks || [];
+  const allTasks = (hubData?.hubs ?? []).flatMap((h) => h.tasks ?? []) as any[];
   const doneIds = new Set(allTasks.filter((t: any) => t.status === "done").map((t: any) => t.id));
-  const workload = hubs.map(h => {
-    const agentTasks = allTasks.filter((t: any) => t.to_agent === h.hub_user_id);
+  const workload = hubs.map((h) => {
+    const agentTasks = allTasks.filter((t: any) => t.to_agent === h.hub_user_id || t.to === h.hub_user_id);
     const pending = agentTasks.filter((t: any) => t.status !== "done").length;
     const done = agentTasks.filter((t: any) => t.status === "done").length;
     const blocked = agentTasks.filter((t: any) => {
@@ -37,7 +36,7 @@ export default async function HubTools({ token }: { token: string }) {
   });
 
   // Allowlist
-  const allowlistData = hubs.map(h => ({
+  const allowlistData = hubs.map((h) => ({
     hub_user_id: h.hub_user_id,
     vercel: h.allowlist.vercel ?? [],
     github: h.allowlist.github ?? [],

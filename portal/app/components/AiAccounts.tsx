@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { Bot, FolderKanban, Activity, ArrowRight } from "lucide-react";
+import { Bot, FolderKanban, Activity, ArrowRight, Plus } from "lucide-react";
 import { getAiApps } from "../../lib/data";
 
 export default async function AiAccounts({ token }: { token: string }) {
   const aiData = await getAiApps(token).catch(() => ({ accounts: [] }));
-  const accounts = aiData.accounts ?? [];
+  const accounts = aiData?.accounts ?? [];
 
   return (
     <div className="space-y-6">

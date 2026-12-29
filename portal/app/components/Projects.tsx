@@ -4,13 +4,12 @@ import { getProjects, getHubOverview } from "../../lib/data";
 import { ago } from "../../lib/format";
 
 export default async function Projects({ token }: { token: string }) {
-  const projectsData = await getProjects(token).catch(() => ({ accounts: [] }));
-  const projects = projectsData.accounts ?? [];
-  const hubData = await getHubOverview(token).catch(() => ({ hubs: [] }));
-  const totalMemories = projects.reduce((sum, project) => sum + (project.counts?.memories ?? 0), 0);
-  const totalTasks = projects.reduce((sum, project) => sum + (project.counts?.tasks ?? 0), 0);
-  const totalBlockers = projects.reduce((sum, project) => sum + (project.counts?.blockers ?? 0), 0);
-  const totalConcurrent = projects.reduce((sum, project) => sum + (project.counts?.active ?? 0), 0);
+  const projectsData = await getProjects(token).catch(() => null);
+  const projects: any[] = (projectsData?.accounts ?? []).flatMap((a) =>
+    (a.projects ?? []).map((p) => ({ ...p, hub_user: a.id }))
+  );
+  const hubData = await getHubOverview(token).catch(() => null);
+  const archivedPools: any[] = (hubData?.hubs ?? []).flatMap((h: any) => h.archived ?? []);
 
   return (
     <div className="axon-page axon-projects">
@@ -40,7 +39,7 @@ export default async function Projects({ token }: { token: string }) {
                       <h2 className="text-lg font-semibold text-zinc-100">{project.name}</h2>
                       <p className="text-[11px] text-zinc-500">{project.description || ""}</p>
                     </div>
-                    <PortalSwitch hubUser={project.hub_user} project={project.id} label="Set as feed" ghost />
+                    <span className="text-[11px] text-zinc-500">Pool</span>
                   </div>
                   <details className="axon-project-activity">
                     <summary><Activity size={14} />Recent activity <span>{project.recent?.length ?? 0}</span></summary>
@@ -63,8 +62,8 @@ export default async function Projects({ token }: { token: string }) {
               <p>Archived pools keep their memories and activity. Restore one whenever you need it again.</p>
             </div>
           </header>
-          {hubData.hubs?.flatMap((h: any) => h.archived ?? []).length > 0 ? (
-            hubData.hubs?.flatMap((h: any) => h.archived ?? []).map((archive: any, i: number) => (
+          {archivedPools.length > 0 ? (
+            archivedPools.map((archive: any, i: number) => (
               <div key={i} className="px-1 py-2 border-y border-white/[.05] last:border-0">
                 <div className="flex items-center justify-between text-xs text-zinc-500">
                   <span>{archive.name || "Unnamed"}</span>
