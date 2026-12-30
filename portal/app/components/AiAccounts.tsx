@@ -42,9 +42,9 @@ export default async function AiAccounts({ token }: { token: string }) {
               );
             })}
 
-        <div className="mt-8">
-          <Link href="/integrations" className="btn-primary">
-            <Plus size={14} /> Add Integration
+        <div className="mt-6">
+          <Link href="/ai" className="btn-primary">
+            <Plus size={14} /> Connect AI Account
           </Link>
         </div>
       </section>

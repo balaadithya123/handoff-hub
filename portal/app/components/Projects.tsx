@@ -23,28 +23,28 @@ export default async function Projects({ token }: { token: string }) {
 
       <section className="space-y-7">
         {projects.length === 0
-          ? <div>
+          ? <div className="empty-state">
               <Bot size={28} />
-              <h2>Connect an AI account first</h2>
-              <p>Your project pools are attached to linked AI accounts. Connect one to start creating isolated workspaces.</p>
-              <Link href="/ai" className="inline-flex items-center gap-1 text-[11px] text-zinc-200 mt-3">Open AI Accounts <ArrowUpRight size={15} /></Link>
+              <h2 className="axon-section-heading mt-2">Connect an AI account first</h2>
+              <p className="text-sm text-soft">Your project pools are attached to linked AI accounts. Connect one to start creating isolated workspaces.</p>
+              <Link href="/ai" className="btn-primary mt-4">Open AI Accounts <ArrowUpRight size={15} /></Link>
             </div>
           : projects.map(project => {
               const isArchive = project.is_archived || false;
               return (
-                <div key={project.id} className="border-y border-white/[.05] last:border-0">
-                  <div className="flex items-center justify-between px-1 py-2">
+                <div key={project.id} className="card">
+                  <div className="flex items-center justify-between gap-4">
                     <div>
-                      <p className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 mb-1">{project.id}</p>
-                      <h2 className="text-lg font-semibold text-zinc-100">{project.name}</h2>
-                      <p className="text-[11px] text-zinc-500">{project.description || ""}</p>
+                      <p className="text-xs font-mono uppercase tracking-wider text-soft mb-1">{project.id}</p>
+                      <h2 className="axon-section-heading mb-1">{project.name}</h2>
+                      <p className="text-xs text-soft">{project.description || ""}</p>
                     </div>
-                    <span className="text-[11px] text-zinc-500">Pool</span>
+                    <span className="pill">Pool</span>
                   </div>
                   <details className="axon-project-activity">
                     <summary><Activity size={14} />Recent activity <span>{project.recent?.length ?? 0}</span></summary>
                     {project.recent?.map((activity: any, i: number) => (
-                      <div key={i} className="flex items-center gap-2 text-xs text-zinc-500">
+                      <div key={i} className="flex items-center gap-2 text-xs text-soft">
                         <Clock size={12} /> {ago(activity.at)}
                       </div>
                     ))}
@@ -52,7 +52,6 @@ export default async function Projects({ token }: { token: string }) {
                 </div>
               );
             })}
-        {projects.length === 0 && <p className="text-xs text-zinc-500 mt-3">No projects found. Create one to get started.</p>}
 
         <section className="axon-archived-section">
           <header>

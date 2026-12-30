@@ -64,29 +64,36 @@ export default async function HubTools({ token }: { token: string }) {
         </div>
       </section>
 
+      {/* KPI Summary Row */}
+      <section className="stat-grid">
+        <Kpi label="Active Hubs" value={hubs.length} />
+        <Kpi label="Active Claims" value={claims.length} />
+        <Kpi label="Pending Approvals" value={approvals.filter((a: any) => a.status === "pending").length} />
+      </section>
+
       {/* Security Allowlist */}
       <div className="card">
         <p className="hub-tools-eyebrow mb-1">Security allowlist</p>
-        <h3 className="text-sm font-semibold text-zinc-400 mb-1">Permitted integrations &amp; repos</h3>
-        <p className="text-xs text-zinc-400 mb-4">Changes apply instantly without redeploying the Hub.</p>
+        <h2 className="axon-section-heading">Permitted integrations &amp; repos</h2>
+        <p className="text-xs text-soft mb-4">Changes apply instantly without redeploying the Hub.</p>
         <div className="space-y-4">
           {allowlistData.map((a: any, i: number) => (
             <div key={i} className="space-y-3">
-              <div className="flex items-center gap-2 mb-1">
-                <Search className="h-4 w-4 text-zinc-400"/> Vercel Projects
-                <span className="text-xs text-zinc-500">({a.vercel.length})</span>
+              <div className="flex items-center gap-2 mb-1 text-sm color-main">
+                <Search className="h-4 w-4 text-soft"/> Vercel Projects
+                <span className="text-xs text-soft">({a.vercel.length})</span>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 {a.vercel.map((p: any, j: number) => (
-                  <span key={j} className="text-[10px] text-zinc-500 capitalize">{p}</span>
+                  <span key={j} className="text-xs text-soft">{p}</span>
                 ))}
               </div>
-              <div className="flex items-center gap-2 mb-1">
-                <Search className="h-4 w-4 text-zinc-400"/> GitHub Repos
-                <span className="text-xs text-zinc-500">({a.github.length})</span>
+              <div className="flex items-center gap-2 mb-1 text-sm color-main">
+                <Search className="h-4 w-4 text-soft"/> GitHub Repos
+                <span className="text-xs text-soft">({a.github.length})</span>
               </div>
               {a.github.map((r: any, j: number) => (
-                <span key={j} className="text-[10px] text-zinc-500">{r}</span>
+                <span key={j} className="text-xs text-soft">{r}</span>
               ))}
             </div>
           ))}
@@ -96,9 +103,9 @@ export default async function HubTools({ token }: { token: string }) {
       {/* Dispatched tasks */}
       <div className="card">
         <p className="hub-tools-eyebrow mb-1">Dispatched tasks</p>
-        <h3 className="text-sm font-semibold text-zinc-400 mb-3">AI workload</h3>
+        <h2 className="axon-section-heading">AI workload</h2>
         {workload.length === 0 ? (
-          <p className="text-xs text-zinc-500 py-3">No handed-off tasks recorded yet.</p>
+          <p className="text-xs text-soft py-3">No handed-off tasks recorded yet.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="table">
@@ -113,7 +120,7 @@ export default async function HubTools({ token }: { token: string }) {
               <tbody>
                 {workload.map((w: any, i: number) => (
                   <tr key={i}>
-                    <td className="text-zinc-400">{w.hub_user_id?.split("-")[0] || "?"}</td>
+                    <td className="text-soft">{w.hub_user_id?.split("-")[0] || "?"}</td>
                     <td>{w.pending}</td>
                     <td>{w.done}</td>
                     <td>{w.blocked}</td>
@@ -123,96 +130,96 @@ export default async function HubTools({ token }: { token: string }) {
             </table>
           </div>
         )}
+      </div>
 
-        {/* System locks */}
-        <div className="card mt-4">
-          <p className="hub-tools-eyebrow mb-1">System locks</p>
-          <h3 className="text-sm font-semibold text-zinc-400 mb-3">Active claims ({claims.length})</h3>
-          {claims.length === 0 ? (
-            <p className="text-xs text-zinc-500 py-3">No active resource claims.</p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th>Resource</th>
-                    <th>Agent</th>
-                    <th>Expires</th>
+      {/* System locks */}
+      <div className="card">
+        <p className="hub-tools-eyebrow mb-1">System locks</p>
+        <h2 className="axon-section-heading">Active claims ({claims.length})</h2>
+        {claims.length === 0 ? (
+          <p className="text-xs text-soft py-3">No active resource claims.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Resource</th>
+                  <th>Agent</th>
+                  <th>Expires</th>
+                </tr>
+              </thead>
+              <tbody>
+                {claims.map((c: any, i: number) => (
+                  <tr key={i}>
+                    <td className="text-soft">{c.resource}</td>
+                    <td className="text-soft">{c.agent}</td>
+                    <td>{c.expires_at ? new Date(c.expires_at).toLocaleDateString() : "never"}</td>
                   </tr>
-                </thead>
-                <tbody>
-                  {claims.map((c: any, i: number) => (
-                    <tr key={i}>
-                      <td className="text-zinc-400">{c.resource}</td>
-                      <td className="text-zinc-400">{c.agent}</td>
-                      <td>{c.expires_at ? new Date(c.expires_at).toLocaleDateString() : "never"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
 
-        {/* Approvals queue */}
-        <div className="card mt-4">
-          <p className="hub-tools-eyebrow mb-1">Action decisions</p>
-          <h3 className="text-sm font-semibold text-zinc-400 mb-3">Approvals queue</h3>
-          {approvals.length === 0 ? (
-            <p className="text-xs text-zinc-500">No pending approval requests.</p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th>Action</th>
-                    <th>Requested by</th>
-                    <th>Status</th>
+      {/* Approvals queue */}
+      <div className="card">
+        <p className="hub-tools-eyebrow mb-1">Action decisions</p>
+        <h2 className="axon-section-heading">Approvals queue</h2>
+        {approvals.length === 0 ? (
+          <p className="text-xs text-soft">No pending approval requests.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Action</th>
+                  <th>Requested by</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {approvals.map((a: any, i: number) => (
+                  <tr key={i}>
+                    <td className="text-soft">{a.action}</td>
+                    <td className="text-soft">{a.requested_by}</td>
+                    <td>
+                      <span className={a.status === "approved" ? "pill ok" : a.status === "pending" ? "pill warn" : "pill error"}>
+                        {a.status}
+                      </span>
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {approvals.map((a: any, i: number) => (
-                    <tr key={i}>
-                      <td className="text-zinc-400">{a.action}</td>
-                      <td className="text-zinc-400">{a.requested_by}</td>
-                      <td>
-                        <span className={a.status === "pending" ? "badge" : a.status === "approved" ? "badge" : "badge"}>
-                          {a.status}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
 
-        {/* System telemetry */}
-        <div className="card mt-4">
-          <p className="hub-tools-eyebrow mb-1">System telemetry</p>
-          <h3 className="text-sm font-semibold text-zinc-400">Health &amp; deploy checks</h3>
-          {hubs.length === 0 ? (
-            <p className="text-xs text-zinc-500">No health checks recorded yet.</p>
-          ) : (
-            <div className="space-y-3">
-              {hubs.map((h: any, i: number) => (
-                <div key={i} className="flex items-center gap-2 text-xs text-zinc-500">
-                  <ShieldCheck className="h-4 w-4 text-zinc-400" />
-                  <span>{h.hub_user_id?.split("-")[0] || "?"}:</span> {h.status}</div>
-              ))}
-            </div>
-          )}
-        </div>
+      {/* System telemetry */}
+      <div className="card">
+        <p className="hub-tools-eyebrow mb-1">System telemetry</p>
+        <h2 className="axon-section-heading">Health &amp; deploy checks</h2>
+        {hubs.length === 0 ? (
+          <p className="text-xs text-soft">No health checks recorded yet.</p>
+        ) : (
+          <div className="space-y-3">
+            {hubs.map((h: any, i: number) => (
+              <div key={i} className="flex items-center gap-2 text-xs text-soft">
+                <ShieldCheck className="h-4 w-4 text-soft" />
+                <span>{h.hub_user_id?.split("-")[0] || "?"}:</span> {h.status}</div>
+            ))}
+          </div>
+        )}
+      </div>
 
-        {/* Context sync info */}
-        <div className="card mt-4">
-          <p className="hub-tools-eyebrow mb-1">Context sync</p>
-          <h3 className="text-sm font-semibold text-zinc-400">Fast context bridge</h3>
-          <p className="text-[11px] text-zinc-500 mt-3">
-            AIs pass the last <code className="font-mono">v</code> as <code className="font-mono">since_version</code>. An unchanged state returns <code className="font-mono">changed:false</code> in a few tokens.
-          </p>
-        </div>
+      {/* Context sync info */}
+      <div className="card">
+        <p className="hub-tools-eyebrow mb-1">Context sync</p>
+        <h2 className="axon-section-heading">Fast context bridge</h2>
+        <p className="text-xs text-soft">
+          AIs pass the last <code className="font-mono">v</code> as <code className="font-mono">since_version</code>. An unchanged state returns <code className="font-mono">changed:false</code> in a few tokens.
+        </p>
       </div>
     </div>
   );

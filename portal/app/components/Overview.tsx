@@ -31,25 +31,22 @@ export default async function Overview({ token, connected, name }: { token: stri
         </div>
       </section>
 
-      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {metrics.map(({label,value,Icon,href}) => (
-          <Link key={label} href={href} className="card">
-            <div className="pill ok h-6 w-6 shrink-0 rounded-full"></div>
-            <Icon className="h-6 w-6 color-main"/>
-            <div className="min-w-0">
-              <p className="text-[15px] font-semibold color-main">{value}</p>
+          <Link key={label} href={href} className="card flex items-center gap-3 hover:border-[var(--border-bright)]">
+            <Icon className="h-5 w-5 shrink-0 text-soft"/>
+            <div className="min-w-0 flex-1">
+              <p className="text-[20px] font-semibold font-mono tabular-nums color-main">{value}</p>
               <p className="text-xs text-soft">{label}</p>
             </div>
-            <ChevronRight className="h-4 w-4 text-soft"/>
+            <ChevronRight className="h-4 w-4 shrink-0 text-soft"/>
           </Link>))}
       </section>
 
-      <section className="my-8 page-heading">
-        <div>
-          <p className="eyebrow">Status</p>
-          <h1>{lastCheck && !issues ? "Axon is operational" : "Workspace status"}</h1>
-          <p>{healthLabel}{lastCheck?.at ? " · Checked " + ago(lastCheck.at) : ""}</p>
-        </div>
+      <section className="my-6">
+        <p className="eyebrow">Status</p>
+        <h2 className="axon-section-heading mt-1">{lastCheck && !issues ? "Axon is operational" : "Workspace status"}</h2>
+        <p className="text-sm text-soft">{healthLabel}{lastCheck?.at ? " · Checked " + ago(lastCheck.at) : ""}</p>
       </section>
 
       <section className="space-y-6">
