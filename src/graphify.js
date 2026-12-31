@@ -16,46 +16,106 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 
-const GRAPHIFY_OUT = process.env.GRAPHIFY_OUT || path.join(os.homedir(), '.graphify-out');
-
 /* ------------------------------------------------------------------ */
-/*  Helpers                                                           */
+/*  Storage directory resolution                                      */
 /* ------------------------------------------------------------------ */
 
-async function ensureGraphifyOut() {
-  try {
-    await fs.mkdir(GRAPHIFY_OUT, { recursive: true });
-    try { await fs.chmod(GRAPHIFY_OUT, 0o700); } catch { /* chmod may not be available */ }
-  } catch { /* directory may already exist */ }
+// Serverless hosts such as Vercel run the function from a read-only home
+// directory (/home/sbx_userXXXX), so ~/.graphify-out cannot be created there.
+// Resolve the first writable directory instead and re-check whenever the
+// candidate list changes (e.g. tests that set GRAPHIFY_OUT).
+let resolvedDir = null;
+let resolvedKey = null;
+
+function candidateDirs() {
+  const envDir = String(process.env.GRAPHIFY_OUT || '').trim();
+  const dirs = [];
+  if (envDir) dirs.push(envDir);
+  dirs.push(path.join(os.homedir(), '.graphify-out'));
+  dirs.push(path.join(os.tmpdir(), 'graphify-out'));
+  return [...new Set(dirs)];
 }
 
-function nodePath(type, id) {
-  return path.join(GRAPHIFY_OUT, `axon_${type}_${id}.json`);
+async function isWritableDir(dir) {
+  try {
+    await fs.mkdir(dir, { recursive: true });
+    const probe = path.join(dir, `.write-probe-${process.pid}-${Date.now()}`);
+    await fs.writeFile(probe, 'ok', { mode: 0o600 });
+    await fs.unlink(probe).catch(() => {});
+    try { await fs.chmod(dir, 0o700); } catch { /* chmod may not be available */ }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function getGraphifyDir() {
+  const candidates = candidateDirs();
+  const key = candidates.join('|');
+  if (resolvedDir && resolvedKey === key) return resolvedDir;
+  for (const dir of candidates) {
+    if (await isWritableDir(dir)) {
+      resolvedDir = dir;
+      resolvedKey = key;
+      return dir;
+    }
+  }
+  // Nothing was writable: surface one clear error instead of a bare ENOENT
+  // from a later write to a directory that does not exist.
+  const fallback = candidates[candidates.length - 1];
+  await fs.mkdir(fallback, { recursive: true });
+  resolvedDir = fallback;
+  resolvedKey = key;
+  return fallback;
+}
+
+async function ensureGraphifyOut() {
+  const dir = await getGraphifyDir();
+  await fs.mkdir(dir, { recursive: true });
+  return dir;
+}
+
+async function nodePath(type, id) {
+  const dir = await getGraphifyDir();
+  return path.join(dir, `axon_${type}_${id}.json`);
+}
+
+async function writeFileEnsured(file, content) {
+  try {
+    await fs.writeFile(file, content, { mode: 0o600 });
+  } catch (err) {
+    if (err?.code !== 'ENOENT') throw err;
+    // The writable directory may have been wiped between calls (ephemeral
+    // /tmp on serverless). Recreate it and retry once.
+    const dir = path.dirname(file);
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(file, content, { mode: 0o600 });
+  }
 }
 
 async function writeNode(type, id, data) {
   await ensureGraphifyOut();
-  const file = nodePath(type, id);
+  const file = await nodePath(type, id);
   const content = JSON.stringify({ ...data, type, id, at: data.at ?? new Date().toISOString() }, null, 2);
-  await fs.writeFile(file, content, { mode: 0o600 });
+  await writeFileEnsured(file, content);
   return file;
 }
 
 async function readNode(type, id) {
   try {
-    const raw = await fs.readFile(nodePath(type, id), 'utf8');
+    const raw = await fs.readFile(await nodePath(type, id), 'utf8');
     return JSON.parse(raw);
   } catch { return null; }
 }
 
 async function deleteNode(type, id) {
-  try { await fs.unlink(nodePath(type, id)); } catch { /* file may not exist */ }
+  try { await fs.unlink(await nodePath(type, id)); } catch { /* file may not exist */ }
 }
 
 async function listNodes(type) {
-  await ensureGraphifyOut();
+  const dir = await ensureGraphifyOut();
   let files = [];
-  try { files = await fs.readdir(GRAPHIFY_OUT); } catch { return []; }
+  try { files = await fs.readdir(dir); } catch { return []; }
   const prefix = `axon_${type}_`;
   const suffix = '.json';
   return files
@@ -592,19 +652,21 @@ export async function migrateFromOldState(userId, oldState) {
 export async function gHealth() {
   let dirWritable = false;
   let nodeCount = 0;
+  let dir = null;
   try {
-    await ensureGraphifyOut();
-    const test = path.join(GRAPHIFY_OUT, '.write_test');
+    dir = await ensureGraphifyOut();
+    const test = path.join(dir, '.write_test');
     await fs.writeFile(test, 'ok', { mode: 0o600 });
     await fs.unlink(test);
     dirWritable = true;
-    const files = await fs.readdir(GRAPHIFY_OUT);
+    const files = await fs.readdir(dir);
     nodeCount = files.filter(f => f.startsWith('axon_') && f.endsWith('.json')).length;
   } catch { /* ignore */ }
 
   return {
     storage_backend: 'graphify_knowledge_graph',
-    graphify_out: GRAPHIFY_OUT,
+    graphify_out: dir || (await getGraphifyDir().catch(() => null)),
+    candidate_dirs: candidateDirs(),
     dir_writable: dirWritable,
     total_nodes: nodeCount,
     old_state_path: path.join(os.homedir(), '.handoff-hub')
@@ -615,33 +677,34 @@ export async function gHealth() {
 /*  GRAPH EDGES — explicit relationships between graph nodes          */
 /* ------------------------------------------------------------------ */
 
-function edgePath(id) {
-  return path.join(GRAPHIFY_OUT, `axon_edge_${id}.json`);
+async function edgePath(id) {
+  const dir = await getGraphifyDir();
+  return path.join(dir, `axon_edge_${id}.json`);
 }
 
 async function writeEdge(id, data) {
   await ensureGraphifyOut();
-  const file = edgePath(id);
+  const file = await edgePath(id);
   const content = JSON.stringify({ ...data, id, at: data.at ?? new Date().toISOString() }, null, 2);
-  await fs.writeFile(file, content, { mode: 0o600 });
+  await writeFileEnsured(file, content);
   return file;
 }
 
 async function readEdge(id) {
   try {
-    const raw = await fs.readFile(edgePath(id), 'utf8');
+    const raw = await fs.readFile(await edgePath(id), 'utf8');
     return JSON.parse(raw);
   } catch { return null; }
 }
 
 async function deleteEdge(id) {
-  try { await fs.unlink(edgePath(id)); } catch { /* file may not exist */ }
+  try { await fs.unlink(await edgePath(id)); } catch { /* file may not exist */ }
 }
 
 async function listEdges() {
-  await ensureGraphifyOut();
+  const dir = await ensureGraphifyOut();
   let files = [];
-  try { files = await fs.readdir(GRAPHIFY_OUT); } catch { return []; }
+  try { files = await fs.readdir(dir); } catch { return []; }
   return files
     .filter(f => f.startsWith('axon_edge_') && f.endsWith('.json'))
     .map(f => f.slice('axon_edge_'.length, -'.json'.length));

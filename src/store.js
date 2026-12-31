@@ -12,7 +12,6 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import os from 'node:os';
 import {
   gRemember, gRecall, gAddDecision, gListDecisions, gRemoveDecision,
   gAddBlocker, gListBlockers, gResolveBlocker,
@@ -24,9 +23,8 @@ import {
   gSetIntegration, gListIntegrations,
   gSyncContext, gHealth, migrateFromOldState,
   gAddEdge, gListEdges, gGraphTraverse,
+  getGraphifyDir,
 } from './graphify.js';
-
-const GRAPHIFY_OUT = process.env.GRAPHIFY_OUT || path.join(os.homedir(), '.graphify-out');
 
 /* ------------------------------------------------------------------ */
 /*  Compatibility wrappers — old tool names delegate to Graphify      */
