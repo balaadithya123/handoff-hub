@@ -18,13 +18,15 @@ const NAV: NavItem[] = [
   { id: "integrations", label: "Integrations", href: "/integrations", Icon: Plug },
 ];
 
+export type Tab = "overview" | "integrations" | "projects" | "files" | "ai" | "tools" | "activity";
+
 export default function Shell({ email, name, tab, title, sub, notice, children }: {
   email?: string;
   name?: string;
-  tab?: string;
+  tab?: Tab | string;
   title: string;
   sub?: string;
-  notice?: string;
+  notice?: { kind: "error" | "ok"; text: string } | string | null;
   children: React.ReactNode;
 }) {
   const [userMenuOpen, setUserMenuOpen] = useState(false);

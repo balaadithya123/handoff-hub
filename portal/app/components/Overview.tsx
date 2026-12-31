@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 
-export default function Overview({ token, connected, name }: { token: string; connected: boolean; name?: string }) {
+export default function Overview({ token, connected, name }: { token: string; connected: number | boolean; name?: string }) {
   const [lastCheck, setLastCheck] = useState<any>(null);
   const [issues, setIssues] = useState<boolean>(false);
 
