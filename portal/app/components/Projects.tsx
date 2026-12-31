@@ -1,5 +1,5 @@
-import { Bot, Activity, Clock } from "lucide-react";
-import { useState, useEffect } from "react";
+import Link from "next/link";
+import { Bot, Activity, Clock, ArrowUpRight } from "lucide-react";
 
 export default async function Projects({ token }: { token: string }) {
   // Mock projects data
@@ -36,7 +36,7 @@ export default async function Projects({ token }: { token: string }) {
             <p className="text-sm text-soft">
               Your project pools are attached to linked AI accounts. Connect one to start creating isolated workspaces.
             </p>
-            <LinkBtn href="/ai" className="btn-primary mt-4">Open AI Accounts <ArrowUpRight size={15} /></LinkBtn>
+            <Link href="/ai" className="btn-primary mt-4 inline-flex items-center gap-1.5">Open AI Accounts <ArrowUpRight size={15} /></Link>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

@@ -1,5 +1,4 @@
-import { Search, Clock, Users, Shield, Check, Clock1, AlertCircle, CheckCircle, XCircle } from "lucide-react";
-import { useState, useEffect } from "react";
+import { Search } from "lucide-react";
 
 interface AllowlistItem {
   vercel: string[];
@@ -56,7 +55,7 @@ export default async function HubTools({ token }: { token: string }) {
       {/* Security Allowlist */}
       <section className="my-8">
         <p className="axon-eyebrow mb-2">Security allowlist</p>
-        <h2 className="axon-section-heading">Permitted integrations &amp; repos</p>
+        <h2 className="axon-section-heading">Permitted integrations &amp; repos</h2>
         <p className="text-sm text-soft mb-4">
           Changes apply instantly without redeploying the Hub.
         </p>
@@ -104,45 +103,29 @@ export default async function HubTools({ token }: { token: string }) {
           <p className="text-xs text-soft py-3">No handed-off tasks recorded yet.</p>
         ) : (
           <div className="overflow-x-auto">
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableHeader>Hub User</TableHeader>
-                  <TableHeader>Pending</TableHeader>
-                  <TableHeader>Done</TableHeader>
-                  <TableHeader>Blocked</TableHeader>
-                </TableRow>
-              </TableHead>
-              <TableBody>
+            <table className="min-w-full divide-y divide-subtle">
+              <thead className="bg-bg-card">
+                <tr className="border-b border-subtle">
+                  <th className="py-3 px-4 text-left text-sm font-medium text-muted">Hub User</th>
+                  <th className="py-3 px-4 text-left text-sm font-medium text-muted">Pending</th>
+                  <th className="py-3 px-4 text-left text-sm font-medium text-muted">Done</th>
+                  <th className="py-3 px-4 text-left text-sm font-medium text-muted">Blocked</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-subtle">
                 {workload.map((w: any, i: number) => (
-                  <TableRow key={i}>
-                    <TableCell className="color-main">{w.hub_user_id?.split("-")[0] || "?"}</TableCell>
-                    <TableCell>{w.pending}</TableCell>
-                    <TableCell>{w.done}</TableCell>
-                    <TableCell>{w.blocked}</TableCell>
-                  </TableRow>
+                  <tr key={i} className="hover:bg-bg-hover">
+                    <td className="px-4 py-3 text-sm color-main">{w.hub_user_id?.split("-")[0] || "?"}</td>
+                    <td className="px-4 py-3 text-sm text-soft">{w.pending}</td>
+                    <td className="px-4 py-3 text-sm text-soft">{w.done}</td>
+                    <td className="px-4 py-3 text-sm text-soft">{w.blocked}</td>
+                  </tr>
                 ))}
-              </TableBody>
-            </Table>
+              </tbody>
+            </table>
           </div>
         )}
       </section>
     </section>
   );
 }
-
-/* Table styles */
-const Table = {
-  base: "min-w-full divide-y divide-subtle",
-  head: "bg-bg-card",
-  row: "hover:bg-bg-hover",
-  header: "text-sm font-medium text-muted",
-  cell: "text-soft text-sm",
-  body: "odd:bg-bg-subtle",
-};
-
-const TableHead = "grid grid-cols-4";
-const TableRow = "border-b border-subtle";
-const TableHeader = "py-3 text-left";
-const TableCell = "px-4";
-const TableBody = "";
