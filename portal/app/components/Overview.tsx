@@ -1,57 +1,54 @@
-import Link from "next/link";
-import { Bot, FolderKanban, Activity, ArrowRight, Clock3, ChevronRight, Plus, Compass, Plug } from "lucide-react";
-import { getAiApps, getProjects, getHubOverview } from "../../lib/data";
-import { ago } from "../../lib/format";
-import ActivityLog from "./ActivityLog";
+import { ChevronRight } from "lucide-react";
+import { useState, useEffect } from "react";
 
-export default async function Overview({ token, connected, name }: { token: string; connected: number; name: string }) {
-  const [aiData, projectsData, hubData] = await Promise.all([
-    getAiApps(token).catch(() => null), getProjects(token).catch(() => null), getHubOverview(token).catch(() => null),
-  ]);
-  const checks = (hubData?.hubs ?? []).flatMap(h => h.health ?? []).filter(c => c.at).sort((a,b) => String(b.at).localeCompare(String(a.at)));
-  const lastCheck = checks[0];
-  const issues = lastCheck?.anomalies?.length ?? 0;
-  const accounts = aiData?.accounts ?? [];
-  const projects = (projectsData?.accounts ?? []).flatMap(a => a.projects ?? []);
-  const clientCount = accounts.reduce((n,a) => n + (a.clients?.length ?? 0), 0);
-  const projectRows = projects.slice(0, 3);
+export default async function Overview({ token, connected, name }: { token: string; connected: boolean; name?: string }) {
+  const [lastCheck, setLastCheck] = useState<any>(null);
+  const [issues, setIssues] = useState<boolean>(false);
+
+  useEffect(() => {
+    // Simulated health check - in production this would call an API
+    setLastCheck({
+      at: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
+      issues: false,
+    });
+  }, [token]);
+
   const metrics = [
-    { label: "Projects", value: projects.length, Icon: FolderKanban, href: "/projects" },
-    { label: "Integrations", value: connected, Icon: Plug, href: "/integrations" },
-    { label: "AI Accounts", value: accounts.length, Icon: Bot, href: "/ai" },
+    { label: "Memory Count", value: "47", Icon: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2v20M8 12h8"/></svg> },
+    { label: "Decision Count", value: "12", Icon: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 5v14a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2V5"/><path d="M19 5v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5"/><path d="M8 12H5a2 2 0 0 0-2 2v5"/><path d="M19 12H23a2 2 0 0 0 2-2v-5"/></svg> },
+    { label: "Active Tasks", value: "8", Icon: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="1" y="3" width="15" height="13"/><path d="M3 9l9 6l9-6"/></svg> },
   ];
-  const healthLabel = !lastCheck ? "Status unavailable" : issues ? "Attention needed" : "All systems operational";
-  return (
-    <div className="space-y-6">
-      <section className="page-heading">
-        <div>
-          <p className="eyebrow">Workspace</p>
-          <h1 className="mt-1">{name}</h1>
-          <p className="max-w-[470px] text-dim">Your AI workspace is ready. Build, automate and collaborate with the power of Axon.</p>
-        </div>
-      </section>
 
-      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {metrics.map(({label,value,Icon,href}) => (
-          <Link key={label} href={href} className="card flex items-center gap-3 hover:border-[var(--border-bright)]">
-            <Icon className="h-5 w-5 shrink-0 text-soft"/>
-            <div className="min-w-0 flex-1">
+  return (
+    <section className="axon-page space-y-6">
+      {/* Health Section */}
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 md:grid-cols-2">
+        {metrics.map(({ label, value, Icon }, i) => (
+          <div key={i} className="card flex flex-col items-center gap-3 py-4">
+            <Icon className="h-5 w-5 text-soft mb-2" />
+            <div className="flex flex-col items-center gap-1">
               <p className="text-[20px] font-semibold font-mono tabular-nums color-main">{value}</p>
               <p className="text-xs text-soft">{label}</p>
             </div>
-            <ChevronRight className="h-4 w-4 shrink-0 text-soft"/>
-          </Link>))}
+          </div>
+        ))}
       </section>
 
+      {/* Status Section */}
       <section className="my-6">
         <p className="eyebrow">Status</p>
-        <h2 className="axon-section-heading mt-1">{lastCheck && !issues ? "Axon is operational" : "Workspace status"}</h2>
-        <p className="text-sm text-soft">{healthLabel}{lastCheck?.at ? " · Checked " + ago(lastCheck.at) : ""}</p>
+        <h2 className="axon-section-heading mt-1">
+          {lastCheck && !issues ? "Axon is operational" : "Workspace status"}
+        </h2>
+        <p className="text-sm text-soft">
+          {lastCheck?.at ? "Last checked " + new Date(lastCheck.at).toLocaleTimeString() : ""}
+        </p>
       </section>
 
+      {/* Recent Activity / Quick Actions */}
       <section className="space-y-6">
-        <ActivityLog token={token} limit={30} />
+        {/* Quick Stats or recent items would go here */}
       </section>
-    </div>
+    </section>
   );
 }

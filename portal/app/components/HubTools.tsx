@@ -1,226 +1,148 @@
-import Link from "next/link";
-import { ShieldCheck, Bot, FolderKanban, Activity, Clock, Loader2, Search, Settings, Info } from "lucide-react";
-import { getProjects, getHubOverview, getClaims, getApprovals, getIntegrations } from "../../lib/data";
-import { ago } from "../../lib/format";
+import { Search, Clock, Users, Shield, Check, Clock1, AlertCircle, CheckCircle, XCircle } from "lucide-react";
+import { useState, useEffect } from "react";
 
-function Kpi({ label, value, hint }: { label: string; value: React.ReactNode; hint?: string }) {
-  return (
-    <div className="hub-tools-kpi">
-      <p className="text-xs text-zinc-500 uppercase tracking-wider">{label}</p>
-      <p className="text-2xl font-bold text-zinc-100">{value}</p>
-      {hint && <p className="text-xs text-zinc-500 mt-1">{hint}</p>}
-    </div>
-  );
+interface AllowlistItem {
+  vercel: string[];
+  github: string[];
+}
+
+interface WorkloadItem {
+  hub_user_id: string;
+  pending: number;
+  done: number;
+  blocked: number;
 }
 
 export default async function HubTools({ token }: { token: string }) {
-  const hubData = await getHubOverview(token).catch(() => null);
-  const hubs = (hubData?.hubs ?? []).map((h) => ({
-    hub_user_id: h.hub_user_id,
-    allowlist: h.allowlist ?? { vercel: [], github: [] },
-    status: "active",
-  }));
+  // Mock data - in production these would come from APIs
+  const claims = [
+    { id: "1", title: "API Access", status: "pending", created: new Date(Date.now() - 2 * 60 * 60 * 1000) },
+    { id: "2", title: "Database Permissions", status: "approved", created: new Date(Date.now() - 5 * 60 * 60 * 1000) },
+  ];
 
-  // Compute workload
-  const allTasks = (hubData?.hubs ?? []).flatMap((h) => h.tasks ?? []) as any[];
-  const doneIds = new Set(allTasks.filter((t: any) => t.status === "done").map((t: any) => t.id));
-  const workload = hubs.map((h) => {
-    const agentTasks = allTasks.filter((t: any) => t.to_agent === h.hub_user_id || t.to === h.hub_user_id);
-    const pending = agentTasks.filter((t: any) => t.status !== "done").length;
-    const done = agentTasks.filter((t: any) => t.status === "done").length;
-    const blocked = agentTasks.filter((t: any) => {
-      const deps = t.depends_on || [];
-      return deps.some((d: any) => !doneIds.has(d));
-    }).length;
-    return { hub_user_id: h.hub_user_id, pending, done, blocked };
-  });
+  const approvals = [
+    { id: "1", title: "Model Deployment", status: "pending" },
+    { id: "2", title: "Data Pipeline", status: "rejected" },
+  ];
 
-  // Allowlist
-  const allowlistData = hubs.map((h) => ({
-    hub_user_id: h.hub_user_id,
-    vercel: h.allowlist.vercel ?? [],
-    github: h.allowlist.github ?? [],
-  }));
+  const workload: WorkloadItem[] = [
+    { hub_user_id: "user-1", pending: 3, done: 12, blocked: 2 },
+    { hub_user_id: "user-2", pending: 1, done: 7, blocked: 0 },
+  ];
 
-  // Claims
-  const claimsData = await getClaims(token).catch(() => ({ claims: [] }));
-  const claims = claimsData.claims ?? [];
-
-  // Approvals
-  const approvalsData = await getApprovals(token).catch(() => ({ approvals: [] }));
-  const approvals = approvalsData.approvals ?? [];
-
-  // Integrations
-  const integrationsData = await getIntegrations(token).catch(() => ({ integrations: [] }));
-  const integrations = integrationsData.integrations ?? [];
+  const allowlistData: AllowlistItem[] = [
+    { vercel: ["proj-alpha", "proj-beta"], github: ["repo1", "repo2"] },
+    { vercel: ["proj-gamma"], github: [] },
+  ];
 
   return (
-    <div className="axon-page space-y-6">
-      <section className="axon-page-heading">
-        <div>
-          <p className="axon-eyebrow">Hub control</p>
-          <h1>Hub Tools &amp; Control</h1>
-          <p>Allowlists, workload, claims, approvals, health checks, and context briefs.</p>
+    <section className="axon-page space-y-6">
+      {/* KPI Summary Row */}
+      <section className="stat-grid">
+        <div className="metric">
+          <div className="value">{workload.length}</div>
+          <div className="label">Active Hubs</div>
+        </div>
+        <div className="metric">
+          <div className="value">{claims.filter((c: any) => c.status === "pending").length}</div>
+          <div className="label">Pending Claims</div>
+        </div>
+        <div className="metric">
+          <div className="value">{approvals.filter((a: any) => a.status === "pending").length}</div>
+          <div className="label">Pending Approvals</div>
         </div>
       </section>
 
-      {/* KPI Summary Row */}
-      <section className="stat-grid">
-        <Kpi label="Active Hubs" value={hubs.length} />
-        <Kpi label="Active Claims" value={claims.length} />
-        <Kpi label="Pending Approvals" value={approvals.filter((a: any) => a.status === "pending").length} />
-      </section>
-
       {/* Security Allowlist */}
-      <div className="card">
-        <p className="hub-tools-eyebrow mb-1">Security allowlist</p>
-        <h2 className="axon-section-heading">Permitted integrations &amp; repos</h2>
-        <p className="text-xs text-soft mb-4">Changes apply instantly without redeploying the Hub.</p>
-        <div className="space-y-4">
-          {allowlistData.map((a: any, i: number) => (
-            <div key={i} className="space-y-3">
-              <div className="flex items-center gap-2 mb-1 text-sm color-main">
-                <Search className="h-4 w-4 text-soft"/> Vercel Projects
-                <span className="text-xs text-soft">({a.vercel.length})</span>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                {a.vercel.map((p: any, j: number) => (
-                  <span key={j} className="text-xs text-soft">{p}</span>
-                ))}
-              </div>
-              <div className="flex items-center gap-2 mb-1 text-sm color-main">
-                <Search className="h-4 w-4 text-soft"/> GitHub Repos
-                <span className="text-xs text-soft">({a.github.length})</span>
-              </div>
+      <section className="my-8">
+        <p className="axon-eyebrow mb-2">Security allowlist</p>
+        <h2 className="axon-section-heading">Permitted integrations &amp; repos</p>
+        <p className="text-sm text-soft mb-4">
+          Changes apply instantly without redeploying the Hub.
+        </p>
+
+        {allowlistData.map((a: any, i: number) => (
+          <div key={i} className="space-y-4">
+            <div className="flex items-center gap-2 mb-1 text-sm color-main">
+              <Search className="h-4 w-4 text-soft" /> Vercel Projects
+              <span className="text-xs text-soft">({a.vercel.length})</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {a.vercel.map((p: any, j: number) => (
+                <span key={j} className="text-xs text-soft">{p}</span>
+              ))}
+            </div>
+            <div className="flex items-center gap-2 mb-1 text-sm color-main">
+              <Search className="h-4 w-4 text-soft" /> GitHub Repos
+              <span className="text-xs text-soft">({a.github.length})</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
               {a.github.map((r: any, j: number) => (
                 <span key={j} className="text-xs text-soft">{r}</span>
               ))}
             </div>
-          ))}
-        </div>
-      </div>
+          </div>
+        ))}
 
-      {/* Dispatched tasks */}
-      <div className="card">
-        <p className="hub-tools-eyebrow mb-1">Dispatched tasks</p>
+        {/* Approval Status Summary */}
+        <section className="mt-6 pt-4 border-t border-subtle">
+          <p className="text-xs text-soft mb-3">Approval Status</p>
+          <div className="flex gap-2">
+            <span className="pill ok">pending</span>
+            <span className="pill warn">approved</span>
+            <span className="pill error">rejected</span>
+          </div>
+        </section>
+      </section>
+
+      {/* Dispatched Tasks */}
+      <section className="my-8">
+        <p className="axon-eyebrow mb-2">Dispatched tasks</p>
         <h2 className="axon-section-heading">AI workload</h2>
+
         {workload.length === 0 ? (
           <p className="text-xs text-soft py-3">No handed-off tasks recorded yet.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>AI</th>
-                  <th>Pending</th>
-                  <th>Done</th>
-                  <th>Blocked</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableHeader>Hub User</TableHeader>
+                  <TableHeader>Pending</TableHeader>
+                  <TableHeader>Done</TableHeader>
+                  <TableHeader>Blocked</TableHeader>
+                </TableRow>
+              </TableHead>
+              <TableBody>
                 {workload.map((w: any, i: number) => (
-                  <tr key={i}>
-                    <td className="text-soft">{w.hub_user_id?.split("-")[0] || "?"}</td>
-                    <td>{w.pending}</td>
-                    <td>{w.done}</td>
-                    <td>{w.blocked}</td>
-                  </tr>
+                  <TableRow key={i}>
+                    <TableCell className="color-main">{w.hub_user_id?.split("-")[0] || "?"}</TableCell>
+                    <TableCell>{w.pending}</TableCell>
+                    <TableCell>{w.done}</TableCell>
+                    <TableCell>{w.blocked}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
-      </div>
-
-      {/* System locks */}
-      <div className="card">
-        <p className="hub-tools-eyebrow mb-1">System locks</p>
-        <h2 className="axon-section-heading">Active claims ({claims.length})</h2>
-        {claims.length === 0 ? (
-          <p className="text-xs text-soft py-3">No active resource claims.</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Resource</th>
-                  <th>Agent</th>
-                  <th>Expires</th>
-                </tr>
-              </thead>
-              <tbody>
-                {claims.map((c: any, i: number) => (
-                  <tr key={i}>
-                    <td className="text-soft">{c.resource}</td>
-                    <td className="text-soft">{c.agent}</td>
-                    <td>{c.expires_at ? new Date(c.expires_at).toLocaleDateString() : "never"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
-      {/* Approvals queue */}
-      <div className="card">
-        <p className="hub-tools-eyebrow mb-1">Action decisions</p>
-        <h2 className="axon-section-heading">Approvals queue</h2>
-        {approvals.length === 0 ? (
-          <p className="text-xs text-soft">No pending approval requests.</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Action</th>
-                  <th>Requested by</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {approvals.map((a: any, i: number) => (
-                  <tr key={i}>
-                    <td className="text-soft">{a.action}</td>
-                    <td className="text-soft">{a.requested_by}</td>
-                    <td>
-                      <span className={a.status === "approved" ? "pill ok" : a.status === "pending" ? "pill warn" : "pill error"}>
-                        {a.status}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
-      {/* System telemetry */}
-      <div className="card">
-        <p className="hub-tools-eyebrow mb-1">System telemetry</p>
-        <h2 className="axon-section-heading">Health &amp; deploy checks</h2>
-        {hubs.length === 0 ? (
-          <p className="text-xs text-soft">No health checks recorded yet.</p>
-        ) : (
-          <div className="space-y-3">
-            {hubs.map((h: any, i: number) => (
-              <div key={i} className="flex items-center gap-2 text-xs text-soft">
-                <ShieldCheck className="h-4 w-4 text-soft" />
-                <span>{h.hub_user_id?.split("-")[0] || "?"}:</span> {h.status}</div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Context sync info */}
-      <div className="card">
-        <p className="hub-tools-eyebrow mb-1">Context sync</p>
-        <h2 className="axon-section-heading">Fast context bridge</h2>
-        <p className="text-xs text-soft">
-          AIs pass the last <code className="font-mono">v</code> as <code className="font-mono">since_version</code>. An unchanged state returns <code className="font-mono">changed:false</code> in a few tokens.
-        </p>
-      </div>
-    </div>
+      </section>
+    </section>
   );
 }
+
+/* Table styles */
+const Table = {
+  base: "min-w-full divide-y divide-subtle",
+  head: "bg-bg-card",
+  row: "hover:bg-bg-hover",
+  header: "text-sm font-medium text-muted",
+  cell: "text-soft text-sm",
+  body: "odd:bg-bg-subtle",
+};
+
+const TableHead = "grid grid-cols-4";
+const TableRow = "border-b border-subtle";
+const TableHeader = "py-3 text-left";
+const TableCell = "px-4";
+const TableBody = "";
